@@ -7,6 +7,7 @@ import `in`.satishyadav.iscanner.data.imaging.MlKitOcrTextExtractor
 import `in`.satishyadav.iscanner.data.local.IScannerDatabase
 import `in`.satishyadav.iscanner.data.local.dao.DocumentDao
 import `in`.satishyadav.iscanner.data.local.dao.SignatureDao
+import `in`.satishyadav.iscanner.data.preferences.ScannerSettingsDataSource
 import `in`.satishyadav.iscanner.data.preferences.ThemePreferencesDataSource
 import `in`.satishyadav.iscanner.data.repository.DocumentRepositoryImpl
 import `in`.satishyadav.iscanner.data.repository.ThemePreferencesRepositoryImpl
@@ -35,6 +36,10 @@ class AppContainer(appContext: Context) {
 
     private val themePreferencesDataSource: ThemePreferencesDataSource by lazy {
         ThemePreferencesDataSource(appContext)
+    }
+
+    val scannerSettingsDataSource: ScannerSettingsDataSource by lazy {
+        ScannerSettingsDataSource(appContext)
     }
 
     val themePreferencesRepository: ThemePreferencesRepository by lazy {

@@ -10,6 +10,7 @@ import `in`.satishyadav.iscanner.data.storage.ScanStorageManager
 import `in`.satishyadav.iscanner.domain.model.CaptureMode
 import `in`.satishyadav.iscanner.domain.model.CropQuadCodec
 import `in`.satishyadav.iscanner.domain.model.DocumentTitleGenerator
+import `in`.satishyadav.iscanner.domain.model.FilterMode
 import `in`.satishyadav.iscanner.domain.model.SavedSignature
 import `in`.satishyadav.iscanner.domain.model.ScannedDocument
 import `in`.satishyadav.iscanner.domain.model.ScannedPage
@@ -97,6 +98,21 @@ class DocumentRepositoryImpl(
                 updatedAtEpochMs = System.currentTimeMillis()
             )
         }
+
+    override suspend fun updatePageFilter(
+        pageId: String,
+        filterMode: FilterMode,
+        isBlackAndWhite: Boolean
+    ) = withContext(Dispatchers.IO) {
+        documentDao.updatePageFilter(pageId, filterMode, isBlackAndWhite)
+    }
+
+    override suspend fun updatePageSignatureOverlay(
+        pageId: String,
+        signatureOverlayJson: String?
+    ) = withContext(Dispatchers.IO) {
+        documentDao.updatePageSignatureOverlay(pageId, signatureOverlayJson)
+    }
 
     override suspend fun reorderPages(documentId: String, orderedPageIds: List<String>) =
         withContext(Dispatchers.IO) {

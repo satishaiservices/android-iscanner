@@ -29,8 +29,15 @@ class MainActivity : ComponentActivity() {
 
     private val scannerHomeViewModel: ScannerHomeViewModel by viewModels {
         ScannerHomeViewModel.Factory(
-            secureDocumentFileProvider = appContainer.secureDocumentFileProvider,
-            documentRepository = appContainer.documentRepository
+            appContext = applicationContext,
+            documentRepository = appContainer.documentRepository,
+            scannerSettingsDataSource = appContainer.scannerSettingsDataSource,
+            scanStorageManager = appContainer.scanStorageManager,
+            perspectiveWarper = appContainer.perspectiveWarper,
+            idCardLayoutComposer = appContainer.idCardLayoutComposer,
+            ocrTextExtractor = appContainer.ocrTextExtractor,
+            documentExportEngine = appContainer.documentExportEngine,
+            secureDocumentFileProvider = appContainer.secureDocumentFileProvider
         )
     }
 
@@ -48,16 +55,32 @@ class MainActivity : ComponentActivity() {
                 IScannerApp(
                     windowSizeClass = windowSizeClass,
                     resolvedTheme = resolvedTheme,
-                    scannerUiState = scannerUiState,
+                    uiState = scannerUiState,
+                    events = scannerHomeViewModel.events,
+                    perspectiveWarper = appContainer.perspectiveWarper,
+                    filterEngine = appContainer.documentFilterEngine,
                     secureDocumentFileProvider = appContainer.secureDocumentFileProvider,
                     onSelectThemeFamily = themeViewModel::selectFamily,
                     onSelectScheduleMode = themeViewModel::selectScheduleMode,
-                    onCameraPermissionResult = scannerHomeViewModel::onCameraPermissionResult,
-                    onDocumentImported = scannerHomeViewModel::onDocumentImported,
-                    onDocumentExported = scannerHomeViewModel::onDocumentExported,
+                    onSelectDefaultQuality = scannerHomeViewModel::setDefaultQualityTier,
+                    onUpdateCameraResolution = scannerHomeViewModel::setCameraResolution,
+                    onToggleGridLines = scannerHomeViewModel::setShowGridLines,
+                    onToggleCaptureSound = scannerHomeViewModel::setCaptureSoundEnabled,
                     onSearchQueryChanged = scannerHomeViewModel::onSearchQueryChanged,
-                    onCreateDocument = scannerHomeViewModel::createNewDocument,
-                    onDeleteDocument = scannerHomeViewModel::deleteDocument
+                    onNavigateToHome = scannerHomeViewModel::navigateToHome,
+                    onNavigateToCamera = scannerHomeViewModel::navigateToCamera,
+                    onOpenDocument = scannerHomeViewModel::openDocument,
+                    onSelectCaptureMode = scannerHomeViewModel::selectCaptureMode,
+                    onPhotoCaptured = scannerHomeViewModel::onCameraPhotoCaptured,
+                    onFinishBatch = scannerHomeViewModel::finishBatchCapture,
+                    onConfirmBorder = scannerHomeViewModel::confirmBorderAdjustment,
+                    onRetakeBorder = scannerHomeViewModel::onRetakeCurrentBorder,
+                    onImportUris = scannerHomeViewModel::importUris,
+                    onRenameDocument = scannerHomeViewModel::renameDocument,
+                    onDeleteDocument = scannerHomeViewModel::deleteDocument,
+                    onUpdatePageFilter = scannerHomeViewModel::updatePageFilter,
+                    onApplySignature = scannerHomeViewModel::saveSignatureAndApply,
+                    onExportAndShare = scannerHomeViewModel::exportAndShare
                 )
             }
         }

@@ -1,6 +1,7 @@
 package `in`.satishyadav.iscanner.domain.repository
 
 import `in`.satishyadav.iscanner.domain.model.CaptureMode
+import `in`.satishyadav.iscanner.domain.model.FilterMode
 import `in`.satishyadav.iscanner.domain.model.SavedSignature
 import `in`.satishyadav.iscanner.domain.model.ScannedDocument
 import `in`.satishyadav.iscanner.domain.model.ScannedPage
@@ -17,6 +18,8 @@ interface DocumentRepository {
     suspend fun createEmptyDocument(captureMode: CaptureMode = CaptureMode.SINGLE): ScannedDocument
     suspend fun renameDocument(documentId: String, newTitle: String)
     suspend fun updateDocumentOcrText(documentId: String, extractedOcrText: String)
+    suspend fun updatePageFilter(pageId: String, filterMode: FilterMode, isBlackAndWhite: Boolean)
+    suspend fun updatePageSignatureOverlay(pageId: String, signatureOverlayJson: String?)
     suspend fun reorderPages(documentId: String, orderedPageIds: List<String>)
     suspend fun deletePage(documentId: String, pageId: String)
     suspend fun deleteDocument(documentId: String)

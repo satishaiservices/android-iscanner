@@ -94,6 +94,22 @@ interface DocumentDao {
     @Query("UPDATE pages SET pageOrder = :pageOrder WHERE id = :pageId AND documentId = :documentId")
     suspend fun updatePageOrder(documentId: String, pageId: String, pageOrder: Int)
 
+    @Query(
+        """
+        UPDATE pages
+        SET filterMode = :filterMode, isBlackAndWhite = :isBlackAndWhite
+        WHERE id = :pageId
+        """
+    )
+    suspend fun updatePageFilter(
+        pageId: String,
+        filterMode: `in`.satishyadav.iscanner.domain.model.FilterMode,
+        isBlackAndWhite: Boolean
+    )
+
+    @Query("UPDATE pages SET signatureOverlayJson = :signatureOverlayJson WHERE id = :pageId")
+    suspend fun updatePageSignatureOverlay(pageId: String, signatureOverlayJson: String?)
+
     @Query("DELETE FROM pages WHERE id = :pageId")
     suspend fun deletePageById(pageId: String): Int
 

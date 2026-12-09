@@ -26,8 +26,10 @@ Persisted via Jetpack DataStore `1.1.7` with a `06:00` / `18:00` Auto-Scheduler 
 4. **Emerald Sage**: Day *Mint* (`#F1F6F3`) / Night *Forest* (`#0F1713`)
 5. **Crimson Slate**: Day *Alabaster* (`#F7F3F3`) / Night *Obsidian* (`#171112`)
 
-## Cloud Builds
-Structured for synchronized GitHub cloud builds via `.github/workflows/android-build.yml` (JDK 21 + Android SDK + Gradle `9.3.1`), without requiring any local Android SDK or IDE installation.
+## Screens (Portrait & Landscape via WindowSizeClass)
+- **S1 — Home ("My Docs")**: Top bar with Home reset/scroll-to-top, `"My Docs"` title, inline OCR/title search, Day/Night/Auto toggle, About `"i"` button, and overflow settings (5-theme selector, Default Scan Quality, User Manual PDF, About); responsive document cards/grid with thumbnail, tap-to-rename, page badge, capture mode pill, size/date, quick actions, and strictly 2 bottom-bar actions (Photo Picker / SAF multi-import + Camera Scan).
+- **S2 — Smart Camera Scanner (CameraX 1.7.0)**: Top bar from left to right (`Auto-Tilt`, `SensorManager` gyroscope `Leveler` HUD turning green when level, `Camera-with-Auto` steady-frame shutter, `Flash` Auto/On/Off, `Camera Settings` High/Medium/Standard resolution + grid + capture sound), full-bleed `PreviewView` with real-time green quad tracking & animated scan-line guide, Batch counter pill, and 4-mode selector (`Single`, `Batch`, `ID Card`, `Passport` with Front → Back → A4 1:1 composition).
+- **S3 — Border Adjustment**: `"Border Adjustment"` canvas with translucent green scannable polygon, 4 corner handles, 4 edge midpoint handles, 2.5x circular magnifying loupe, Auto-Detect / Full-Frame toggle, `-90°` / `+90°` rotation, Confirm (`✓` -> S4 Page Studio), and Retake (`S2`).
 
 - **Local Persistence & User Manual**:
   - **Room SQLite (`2.7.1`, KSP, `JournalMode.WRITE_AHEAD_LOGGING`, `iscanner.db`)**: Stores `documents`, `pages` (cascading delete + `filesDir/scans/<documentId>/` cleanup), and `signatures`, with reactive `Flow` search over titles and offline OCR text.
