@@ -39,15 +39,20 @@ jobs:
           test -s app/src/main/assets/User_Manual.pdf
           head -c 5 app/src/main/assets/User_Manual.pdf | grep -q "%PDF-"
 
+      - name: Bootstrap Gradle 9.3.1 Wrapper
+        run: |
+          curl -sSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle-9.3.1-bin.zip
+          unzip -q /tmp/gradle-9.3.1-bin.zip -d /tmp/gradle-dist
+          mkdir -p /tmp/wrap-init
+          (cd /tmp/wrap-init && touch settings.gradle.kts && /tmp/gradle-dist/gradle-9.3.1/bin/gradle wrapper --gradle-version 9.3.1 --distribution-type bin)
+          cp /tmp/wrap-init/gradlew ./gradlew
+          cp /tmp/wrap-init/gradlew.bat ./gradlew.bat
+          mkdir -p gradle/wrapper
+          cp /tmp/wrap-init/gradle/wrapper/gradle-wrapper.jar ./gradle/wrapper/gradle-wrapper.jar
+          chmod +x ./gradlew
+
       - name: Set up Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.1'
-
-      - name: Bootstrap Gradle Wrapper 9.3.1
-        run: |
-          gradle wrapper --gradle-version 9.3.1 --distribution-type bin
-          chmod +x gradlew
 
       - name: Mandatory QA Gate (Unit Tests & Android Lint)
         run: ./gradlew testDebugUnitTest lintDebug --no-daemon --stacktrace
