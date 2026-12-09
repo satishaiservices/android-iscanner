@@ -29,12 +29,14 @@ import `in`.satishyadav.iscanner.domain.model.ScannedPage
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.security.Security
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.bouncycastle.jce.provider.BouncyCastleProvider
 
 /**
  * Exact 3-tier quality presets shared across PDF and JPG exports.
@@ -101,6 +103,9 @@ class DocumentExportEngine(
 ) {
     private val pdfBoxInitialized by lazy {
         PDFBoxResourceLoader.init(appContext)
+        if (Security.getProvider(BouncyCastleProvider.PROVIDER_NAME) == null) {
+            Security.addProvider(BouncyCastleProvider())
+        }
         true
     }
 
@@ -141,34 +146,37 @@ class DocumentExportEngine(
         val rawPdfFile = File(exportsDir, "${safeName}_raw.pdf")
         val finalPdfFile = File(exportsDir, "$safeName.pdf")
 
-        val pdfDocument = PdfDocument()
-        try {
-            pages.sortedBy { it.pageOrder }.forEachIndexed { index, page ->
-                val rendered = renderPageForExport(page, tier)
-                val quantized = recompressViaJpeg(rendered, tier.jpegQuality)
-                if (rendered !== quantized) rendered.recycle()
+        val nativePdfGenerated = runCatching {
+            val pdfDocument = PdfDocument()
+            try {
+                pages.sortedBy { it.pageOrder }.forEachIndexed { index, page ->
+                    val rendered = renderPageForExport(page, tier)
+                    val quantized = recompressViaJpeg(rendered, tier.jpegQuality)
+                    if (rendered !== quantized) rendered.recycle()
 
-                val pageInfo = PdfDocument.PageInfo.Builder(
-                    quantized.width,
-                    quantized.height,
-                    index + 1
-                ).create()
-                val pdfPage = pdfDocument.startPage(pageInfo)
-                pdfPage.canvas.drawBitmap(quantized, 0f, 0f, null)
-                pdfDocument.finishPage(pdfPage)
-                quantized.recycle()
-            }
+                    val pageInfo = PdfDocument.PageInfo.Builder(
+                        quantized.width,
+                        quantized.height,
+                        index + 1
+                    ).create()
+                    val pdfPage = pdfDocument.startPage(pageInfo)
+                    pdfPage.canvas.drawBitmap(quantized, 0f, 0f, null)
+                    pdfDocument.finishPage(pdfPage)
+                    quantized.recycle()
+                }
 
-            FileOutputStream(rawPdfFile).use { out ->
-                pdfDocument.writeTo(out)
+                FileOutputStream(rawPdfFile).use { out ->
+                    pdfDocument.writeTo(out)
+                }
+            } finally {
+                runCatching { pdfDocument.close() }
             }
-        } finally {
-            pdfDocument.close()
-        }
+            hasValidPdfHeader(rawPdfFile)
+        }.getOrDefault(false)
 
         // Fallback to PdfBox JPEG-backed PDF generation when running on JVM/Robolectric
-        // where android.graphics.pdf.PdfDocument may emit empty/non-PDF output.
-        if (!hasValidPdfHeader(rawPdfFile)) {
+        // where android.graphics.pdf.PdfDocument may throw or emit empty/non-PDF output.
+        if (!nativePdfGenerated) {
             writePdfViaPdfBox(
                 pages = pages.sortedBy { it.pageOrder },
                 tier = tier,

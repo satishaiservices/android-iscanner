@@ -30,10 +30,13 @@ class PerspectiveWarper {
     )
 
     fun detectDocumentQuad(bitmap: Bitmap): List<NormalizedPoint> {
+        if (bitmap.width < 12 || bitmap.height < 12) {
+            return fallbackQuad()
+        }
         val maxDim = max(bitmap.width, bitmap.height).coerceAtLeast(1)
         val scale = if (maxDim > ANALYSIS_MAX_DIM) ANALYSIS_MAX_DIM.toFloat() / maxDim else 1f
-        val targetW = max(16, (bitmap.width * scale).roundToInt())
-        val targetH = max(16, (bitmap.height * scale).roundToInt())
+        val targetW = if (scale < 1f) max(12, (bitmap.width * scale).roundToInt()) else bitmap.width
+        val targetH = if (scale < 1f) max(12, (bitmap.height * scale).roundToInt()) else bitmap.height
 
         val analysisBitmap = if (scale < 1f) {
             Bitmap.createScaledBitmap(bitmap, targetW, targetH, true)

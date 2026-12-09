@@ -44,7 +44,8 @@ class AirGappedSecurityAuditTest {
         forbiddenPermissions.forEach { forbidden ->
             assertFalse("Forbidden permission found in merged manifest: $forbidden", forbidden in permissions)
         }
-        assertEquals(setOf(Manifest.permission.CAMERA), permissions)
+        val internalAndroidXPermission = "${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        assertEquals(setOf(Manifest.permission.CAMERA), permissions - internalAndroidXPermission)
 
         // Cross-check the actual merged AndroidManifest.xml intermediate file if present
         val mergedManifest = findMergedManifestFile()
@@ -56,7 +57,7 @@ class AirGappedSecurityAuditTest {
             }.toSet()
             assertFalse(Manifest.permission.INTERNET in xmlPermissions)
             assertFalse(Manifest.permission.ACCESS_NETWORK_STATE in xmlPermissions)
-            assertEquals(setOf(Manifest.permission.CAMERA), xmlPermissions)
+            assertEquals(setOf(Manifest.permission.CAMERA), xmlPermissions - internalAndroidXPermission)
         }
     }
 

@@ -61,8 +61,9 @@ jobs:
           EXIT_CODE=$?
           cat /tmp/qa-gradle.log
           if [ $EXIT_CODE -ne 0 ]; then
-            ERR_SUMMARY=$(grep -E "e: |FAILED|FAILURE:|What went wrong:|^\* |> .*(error|Error|Exception|failed|FAILED)|AssertionError|Lint found" /tmp/qa-gradle.log | tail -n 30 | tr '\n' ' ')
-            echo "::error::Gradle QA Gate failed (exit $EXIT_CODE): $ERR_SUMMARY"
+            ERR_SUMMARY=$(grep -E "e: |FAILED|FAILURE:|What went wrong:|^\* |> .*(error|Error|Exception|failed|FAILED)|AssertionError|Lint found" /tmp/qa-gradle.log | tail -n 20 | tr '\n' ' ')
+            XML_FAILS=$(grep -h -A 3 "<failure" app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -n 24 | tr '\n' ' ')
+            echo "::error::Gradle QA Gate failed (exit $EXIT_CODE): $ERR_SUMMARY | XML: $XML_FAILS"
             exit $EXIT_CODE
           fi
 
