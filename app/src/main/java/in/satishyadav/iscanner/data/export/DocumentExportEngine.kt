@@ -198,14 +198,13 @@ class DocumentExportEngine(
             rawPdfFile.renameTo(finalPdfFile)
         }
 
-        val exportedUris = mutableListOf<Uri>()
-        if (destinationSafUri != null) {
+        val exportedUris = if (destinationSafUri != null) {
             appContext.contentResolver.openOutputStream(destinationSafUri)?.use { out ->
                 finalPdfFile.inputStream().use { input -> input.copyTo(out) }
             }
-            exportedUris.add(destinationSafUri)
+            listOf(destinationSafUri)
         } else {
-            exportedUris.add(secureDocumentFileProvider.uriForFile(finalPdfFile))
+            listOfNotNull(runCatching { secureDocumentFileProvider.uriForFile(finalPdfFile) }.getOrNull())
         }
 
         ExportResult(
@@ -248,7 +247,7 @@ class DocumentExportEngine(
                 }
                 listOf(destinationSafUri)
             } else {
-                listOf(secureDocumentFileProvider.uriForFile(outFile))
+                listOfNotNull(runCatching { secureDocumentFileProvider.uriForFile(outFile) }.getOrNull())
             }
 
             return@withContext ExportResult(
@@ -283,7 +282,7 @@ class DocumentExportEngine(
             }
             listOf(destinationSafUri)
         } else {
-            listOf(secureDocumentFileProvider.uriForFile(zipFile))
+            listOfNotNull(runCatching { secureDocumentFileProvider.uriForFile(zipFile) }.getOrNull())
         }
 
         ExportResult(
