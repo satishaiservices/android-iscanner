@@ -54,9 +54,6 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            all {
-                jvmArgs("-Xmx2048m")
-            }
         }
     }
 
@@ -83,6 +80,10 @@ kotlin {
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
     arg("room.incremental", "true")
+}
+
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    jvmArgs("-Xmx2048m")
 }
 
 dependencies {
