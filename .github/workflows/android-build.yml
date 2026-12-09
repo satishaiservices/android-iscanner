@@ -15,6 +15,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate illustrated User_Manual.pdf with ReportLab
+        run: |
+          python -m pip install --upgrade pip reportlab
+          python scripts/generate_user_manual.py --require-reportlab
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:

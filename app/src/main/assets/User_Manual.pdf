@@ -4,7 +4,7 @@
 << /Type /Catalog /Pages 2 0 R >>
 endobj
 2 0 obj
-<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R] /Count 7 >>
 endobj
 3 0 obj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
@@ -16,108 +16,195 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
 endobj
 6 0 obj
-<< /Length 2394 >>
+<< /Length 1728 >>
 stream
-0.149 0.106 0.078 rg
-0 742 595 100 re f
-0.875 0.706 0.549 rg
-0 738 595 4 re f
-BT /F2 22 Tf 0.980 0.957 0.933 rg 42 794 Td (iScanner User Manual) Tj ET
-BT /F1 11 Tf 0.875 0.706 0.549 rg 42 768 Td (Version 1.0.0  |  100% Native Air-Gapped Android Document Scanner) Tj ET
-BT /F2 13 Tf 0.361 0.204 0.118 rg 42 702 Td (1. Air-Gapped Offline Security Architecture) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 682 Td (- Declares ONLY android.permission.CAMERA for live document capture.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 666 Td (- Zero INTERNET or ACCESS_NETWORK_STATE permissions; zero analytics or cloud SDKs.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 650 Td (- Imports images/PDFs via Android Photo Picker and Storage Access Framework \(SAF\).) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 634 Td (- Exports documents via SAF ACTION_CREATE_DOCUMENT without broad storage access.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 618 Td (- Disables cloud backups & device transfers \(allowBackup=false\) for total privacy.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 602 Td (- Shares PDFs/JPGs solely through private FileProvider \(in.satishyadav.iscanner.fileprovider\).) Tj ET
-BT /F2 13 Tf 0.361 0.204 0.118 rg 42 574 Td (2. Local Storage & Offline Search \(SQLite WAL\)) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 554 Td (- Persists documents, pages, and signatures in local SQLite \(iscanner.db, WAL mode\).) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 538 Td (- Auto-names new scans sequentially \(Document01, Document02, ...\).) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 522 Td (- Indexes extracted OCR text locally for instant offline keyword search.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 506 Td (- Deleting a document atomically removes database rows and internal scan bitmaps.) Tj ET
-BT /F2 13 Tf 0.361 0.204 0.118 rg 42 478 Td (3. Adaptive Portrait & Landscape Workspace) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 458 Td (- Edge-to-edge Material 3 layout adapts dynamically via WindowSizeClass.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 442 Td (- Compact screens use a bottom navigation bar; wider/landscape screens use a rail.) Tj ET
-0.796 0.714 0.635 RG 0.8 w 42 48 m 553 48 l S
-BT /F1 9 Tf 0.361 0.204 0.118 rg 42 32 Td (iScanner v1.0.0 - 100% Air-Gapped Offline Document Scanner) Tj ET
-BT /F1 9 Tf 0.361 0.204 0.118 rg 500 32 Td (Page 1 of 3) Tj ET
+0.149 0.106 0.078 rg 0 742 595 100 re f
+0.875 0.706 0.549 rg 0 738 595 4 re f
+BT /F2 19 Tf 0.980 0.957 0.933 rg 40 794 Td (iScanner v1.0.0 User Manual) Tj ET
+BT /F1 10.5 Tf 0.875 0.706 0.549 rg 40 768 Td (Offline Document, ID Card & PDF Scanner | Satish Yadav \(www.satishyadav.in\)) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 706 Td (Welcome to iScanner) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 688 Td (- 100% Native Kotlin & Jetpack Compose offline document scanner for Android 10-16.) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 673 Td (- Authored by Satish Yadav \(www.satishyadav.in\) with zero network permissions and) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 660 Td (  zero ads.) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 635 Td (Manual Contents) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 617 Td (- Page 2: Getting Started & Home Screen \(S1\) - Search, 5 Themes & Import) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 602 Td (- Page 3: Scanning Modes \(S2\) - Auto-Tilt, Leveler, Auto-Capture & ID/Passport A4) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 587 Td (- Page 4: Border Adjustment & Filters \(S3 & S4\) - 8-Point Loupe & Filter Presets) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 572 Td (- Page 5: Multi-Page Editing, E-Signatures, OCR & Printing \(S5\)) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 557 Td (- Page 6: Compression Tiers, AES Password Protection & Sharing \(S6\)) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 542 Td (- Page 7: Privacy, Offline Security & Developer Contact Information) Tj ET
+0.796 0.714 0.635 RG 0.8 w 40 44 m 555 44 l S
+BT /F1 9 Tf 0.361 0.204 0.118 rg 40 28 Td (iScanner v1.0.0 - www.satishyadav.in) Tj ET
+BT /F1 9 Tf 0.361 0.204 0.118 rg 500 28 Td (Page 1 of 7) Tj ET
 endstream
 endobj
 7 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
 endobj
 8 0 obj
-<< /Length 2015 >>
+<< /Length 1534 >>
 stream
-0.149 0.106 0.078 rg
-0 742 595 100 re f
-0.875 0.706 0.549 rg
-0 738 595 4 re f
-BT /F2 22 Tf 0.980 0.957 0.933 rg 42 794 Td (Scanning, Editing & Signatures) Tj ET
-BT /F1 11 Tf 0.875 0.706 0.549 rg 42 768 Td (Capture Modes, Perspective Cropping, Image Filters & Page Management) Tj ET
-BT /F2 13 Tf 0.361 0.204 0.118 rg 42 702 Td (4. Supported Capture Modes) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 682 Td (- SINGLE: Fast one-page scan directly into your offline document vault.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 666 Td (- BATCH: Continuous multi-page capture session with automatic ordering.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 650 Td (- ID_CARD: Dedicated front-and-back alignment workflow for identity cards.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 634 Td (- PASSPORT: Precision framing optimized for passport spreads.) Tj ET
-BT /F2 13 Tf 0.361 0.204 0.118 rg 42 606 Td (5. Page Geometry & Filter Engine) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 586 Td (- Normalized 4-corner perspective crop quad \([0..1] coordinates per corner\).) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 570 Td (- Lossless 90-degree step rotation \(0, 90, 180, 270 degrees\).) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 554 Td (- Filter presets: ORIGINAL, PHOTO, DOCS, and CLEAR, plus Black & White toggle.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 538 Td (- Reorder pages, delete individual pages, or rename documents anytime.) Tj ET
-BT /F2 13 Tf 0.361 0.204 0.118 rg 42 510 Td (6. Reusable Offline Signatures) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 490 Td (- Draw and save vector stroke signatures locally in the signatures table.) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 474 Td (- Stamp saved signatures onto any scanned page with persisted overlay metadata.) Tj ET
-0.796 0.714 0.635 RG 0.8 w 42 48 m 553 48 l S
-BT /F1 9 Tf 0.361 0.204 0.118 rg 42 32 Td (iScanner v1.0.0 - 100% Air-Gapped Offline Document Scanner) Tj ET
-BT /F1 9 Tf 0.361 0.204 0.118 rg 500 32 Td (Page 2 of 3) Tj ET
+0.149 0.106 0.078 rg 0 742 595 100 re f
+0.875 0.706 0.549 rg 0 738 595 4 re f
+BT /F2 19 Tf 0.980 0.957 0.933 rg 40 794 Td (1. Getting Started & Home Screen \(S1\)) Tj ET
+BT /F1 10.5 Tf 0.875 0.706 0.549 rg 40 768 Td (My Docs Search, Day/Night Auto-Scheduler, 5 Themes & Media Import) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 706 Td (My Docs & Search) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 688 Td (- Tap Home to reset search and scroll to top; Search filters documents by title and) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 675 Td (  offline OCR text.) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 660 Td (- Bottom Bar has two primary actions: Photo/PDF Import \(Photo Picker / SAF\) and) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 647 Td (  Camera Scan \(S2\).) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 622 Td (Day / Night Auto-Scheduler & 5 Preloaded Themes) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 604 Td (- Auto mode switches to Day at 06:00-17:59 and Night at 18:00-05:59 \(or pin) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 591 Td (  Day/Night\).) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 576 Td (- Coffee \(Latte/Espresso\), Aquatic Blue \(Mist/Abyss\), Lavender \(Lilac/Velvet\),) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 563 Td (  Emerald Sage \(Mint/Forest\), Crimson Slate \(Alabaster/Obsidian\).) Tj ET
+0.796 0.714 0.635 RG 0.8 w 40 44 m 555 44 l S
+BT /F1 9 Tf 0.361 0.204 0.118 rg 40 28 Td (iScanner v1.0.0 - www.satishyadav.in) Tj ET
+BT /F1 9 Tf 0.361 0.204 0.118 rg 500 28 Td (Page 2 of 7) Tj ET
 endstream
 endobj
 9 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
 endobj
 10 0 obj
-<< /Length 1750 >>
+<< /Length 1569 >>
 stream
-0.149 0.106 0.078 rg
-0 742 595 100 re f
-0.875 0.706 0.549 rg
-0 738 595 4 re f
-BT /F2 22 Tf 0.980 0.957 0.933 rg 42 794 Td (Themes, Auto-Scheduler & Developer) Tj ET
-BT /F1 11 Tf 0.875 0.706 0.549 rg 42 768 Td (5-Family Paired Day/Night Engine & Attribution) Tj ET
-BT /F2 13 Tf 0.361 0.204 0.118 rg 42 702 Td (7. 5-Family Paired Day/Night Theme Engine) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 682 Td (- Coffee \(Default\): Day Latte / Night Espresso) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 666 Td (- Aquatic Blue: Day Mist / Night Abyss) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 650 Td (- Lavender: Day Lilac / Night Velvet) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 634 Td (- Emerald Sage: Day Mint / Night Forest) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 618 Td (- Crimson Slate: Day Alabaster / Night Obsidian) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 602 Td (- Auto-Scheduler switches to Day at 06:00 and Night at 18:00, or pin Day/Night.) Tj ET
-BT /F2 13 Tf 0.361 0.204 0.118 rg 42 574 Td (8. Developer & Contact) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 554 Td (- Created by Satish Yadav \(Software Development Engineer & Creative Freelancer\).) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 538 Td (- Email: hello@satishyadav.in   |   Website: https://www.satishyadav.in) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 522 Td (- Phone / WhatsApp: +91-973-833-0729 \(India\)) Tj ET
-BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 506 Td (- LinkedIn: https://www.linkedin.com/in/satish-yadav-69133317a/) Tj ET
-0.796 0.714 0.635 RG 0.8 w 42 48 m 553 48 l S
-BT /F1 9 Tf 0.361 0.204 0.118 rg 42 32 Td (iScanner v1.0.0 - 100% Air-Gapped Offline Document Scanner) Tj ET
-BT /F1 9 Tf 0.361 0.204 0.118 rg 500 32 Td (Page 3 of 3) Tj ET
+0.149 0.106 0.078 rg 0 742 595 100 re f
+0.875 0.706 0.549 rg 0 738 595 4 re f
+BT /F2 19 Tf 0.980 0.957 0.933 rg 40 794 Td (2. Smart Camera Scanning Modes \(S2\)) Tj ET
+BT /F1 10.5 Tf 0.875 0.706 0.549 rg 40 768 Td (Auto-Tilt, Gyroscope Leveler, Auto-Capture, Flash & ID/Passport A4) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 706 Td (CameraX HUD & Top Bar Controls) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 688 Td (- Auto-Tilt detects skew; Leveler bubble & crosshair turn green when level \(+-3.5) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 675 Td (  deg\).) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 660 Td (- Camera-with-Auto captures when sharp and steady; Flash cycles Auto/On/Off;) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 647 Td (  Settings sets resolution \(High/Medium/Standard\), grid lines, and sound.) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 622 Td (Single, Batch, ID Card & Passport Modes) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 604 Td (- Batch mode captures multiple pages with a live thumbnail counter pill.) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 589 Td (- ID Card & Passport capture Front Side then Back Side and compose both onto a) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 576 Td (  2480x3508 white A4 sheet at 1:1 physical card dimensions with 1dp hairline) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 563 Td (  borders.) Tj ET
+0.796 0.714 0.635 RG 0.8 w 40 44 m 555 44 l S
+BT /F1 9 Tf 0.361 0.204 0.118 rg 40 28 Td (iScanner v1.0.0 - www.satishyadav.in) Tj ET
+BT /F1 9 Tf 0.361 0.204 0.118 rg 500 28 Td (Page 3 of 7) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 1433 >>
+stream
+0.149 0.106 0.078 rg 0 742 595 100 re f
+0.875 0.706 0.549 rg 0 738 595 4 re f
+BT /F2 19 Tf 0.980 0.957 0.933 rg 40 794 Td (3. Border Adjustment & Filters \(S3 & S4\)) Tj ET
+BT /F1 10.5 Tf 0.875 0.706 0.549 rg 40 768 Td (8-Point Corner/Edge Handles, 2.5x Loupe & Enhancement Presets) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 706 Td (Border Adjustment \(S3\)) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 688 Td (- Drag 4 corner handles or 4 edge midpoint handles with a 2.5x circular magnifying) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 675 Td (  loupe near your finger.) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 660 Td (- Toggle Auto-Detect \(6% inset fallback on low contrast\) vs Full-Frame, rotate) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 647 Td (  -90/+90 deg, Confirm \(-> S4\), or Retake \(-> S2\).) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 622 Td (Enhancement & Filter Studio \(S4\)) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 604 Td (- Live zoomable/pannable preview across Original, Photo, Docs \(local shadow) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 591 Td (  flattening\), Clear \(unsharp + noise suppression\), and Black & White / Color) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 578 Td (  toggle.) Tj ET
+0.796 0.714 0.635 RG 0.8 w 40 44 m 555 44 l S
+BT /F1 9 Tf 0.361 0.204 0.118 rg 40 28 Td (iScanner v1.0.0 - www.satishyadav.in) Tj ET
+BT /F1 9 Tf 0.361 0.204 0.118 rg 500 28 Td (Page 4 of 7) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 1337 >>
+stream
+0.149 0.106 0.078 rg 0 742 595 100 re f
+0.875 0.706 0.549 rg 0 738 595 4 re f
+BT /F2 19 Tf 0.980 0.957 0.933 rg 40 794 Td (4. Multi-Page Editing, Signatures & OCR \(S5\)) Tj ET
+BT /F1 10.5 Tf 0.875 0.706 0.549 rg 40 768 Td (Tap-to-Rename, Appending Pages, E-Signatures, OCR & Printing) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 706 Td (Multi-Page Workspace) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 688 Td (- Tap default Document01/DocumentXX title to rename; swipe HorizontalPager or) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 675 Td (  reorder/delete pages in thumbnail strip.) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 660 Td (- Append extra pages from S2 Camera or Gallery/PDF import directly into the same) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 647 Td (  document.) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 622 Td (E-Signatures, Offline OCR & Printing) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 604 Td (- Draw smooth Bezier signatures, save in SQLite, and drag/resize onto any page.) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 589 Td (- Copy offline ML Kit OCR text or print directly via Android PrintManager.) Tj ET
+0.796 0.714 0.635 RG 0.8 w 40 44 m 555 44 l S
+BT /F1 9 Tf 0.361 0.204 0.118 rg 40 28 Td (iScanner v1.0.0 - www.satishyadav.in) Tj ET
+BT /F1 9 Tf 0.361 0.204 0.118 rg 500 28 Td (Page 5 of 7) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 16 0 R >>
+endobj
+16 0 obj
+<< /Length 1410 >>
+stream
+0.149 0.106 0.078 rg 0 742 595 100 re f
+0.875 0.706 0.549 rg 0 738 595 4 re f
+BT /F2 19 Tf 0.980 0.957 0.933 rg 40 794 Td (5. Quality Tiers, Encryption & Sharing \(S6\)) Tj ET
+BT /F1 10.5 Tf 0.875 0.706 0.549 rg 40 768 Td (Lower / Moderate / Actual Compression, AES-128/256 & FileProvider) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 706 Td (PDF & JPG Export Tiers) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 688 Td (- Lower \(Compressed\): 100 DPI equiv, max 1000px, JPEG 45% \(lowest file size\).) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 673 Td (- Moderate \(Balanced\): 180 DPI equiv, max 1650px, JPEG 75%.) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 658 Td (- Actual \(High-Res\): 300 DPI equiv, max 2480px, JPEG 95% \(maximum clarity\).) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 633 Td (Password Protection & Offline Sharing) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 615 Td (- Optional AES-128 / AES-256 PDF password protection via pdfbox-android 2.0.27.0.) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 600 Td (- Share File via private FileProvider \(in.satishyadav.iscanner.fileprovider\) or Save) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 587 Td (  to Device via SAF / MediaStore Gallery.) Tj ET
+0.796 0.714 0.635 RG 0.8 w 40 44 m 555 44 l S
+BT /F1 9 Tf 0.361 0.204 0.118 rg 40 28 Td (iScanner v1.0.0 - www.satishyadav.in) Tj ET
+BT /F1 9 Tf 0.361 0.204 0.118 rg 500 28 Td (Page 6 of 7) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 18 0 R >>
+endobj
+18 0 obj
+<< /Length 1410 >>
+stream
+0.149 0.106 0.078 rg 0 742 595 100 re f
+0.875 0.706 0.549 rg 0 738 595 4 re f
+BT /F2 19 Tf 0.980 0.957 0.933 rg 40 794 Td (6. Privacy, Security & Developer Contact) Tj ET
+BT /F1 10.5 Tf 0.875 0.706 0.549 rg 40 768 Td (100% Air-Gapped Security & Attribution) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 706 Td (Air-Gapped Security) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 688 Td (- Declares ONLY android.permission.CAMERA; zero INTERNET or ACCESS_NETWORK_STATE) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 675 Td (  permissions.) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 660 Td (- allowBackup=false with strict data_extraction_rules.xml and backup_rules.xml;) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 647 Td (  atomic cascading deletion cleans filesDir/scans/<documentId>/.) Tj ET
+BT /F2 12 Tf 0.361 0.204 0.118 rg 40 622 Td (Developer Contact - Satish Yadav) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 604 Td (- Email: hello@satishyadav.in | Website: https://www.satishyadav.in) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 589 Td (- Phone / WhatsApp: +91-973-833-0729 \(India\) | LinkedIn:) Tj ET
+BT /F1 9.8 Tf 0.137 0.082 0.051 rg 48 576 Td (  https://www.linkedin.com/in/satish-yadav-69133317a/) Tj ET
+0.796 0.714 0.635 RG 0.8 w 40 44 m 555 44 l S
+BT /F1 9 Tf 0.361 0.204 0.118 rg 40 28 Td (iScanner v1.0.0 - www.satishyadav.in) Tj ET
+BT /F1 9 Tf 0.361 0.204 0.118 rg 500 28 Td (Page 7 of 7) Tj ET
 endstream
 endobj
 xref
-0 11
+0 19
 0000000000 65535 f 
 0000000015 00000 n 
 0000000064 00000 n 
-0000000133 00000 n 
-0000000203 00000 n 
-0000000278 00000 n 
-0000000414 00000 n 
-0000002859 00000 n 
-0000002995 00000 n 
-0000005061 00000 n 
-0000005198 00000 n 
+0000000161 00000 n 
+0000000231 00000 n 
+0000000306 00000 n 
+0000000442 00000 n 
+0000002221 00000 n 
+0000002357 00000 n 
+0000003942 00000 n 
+0000004079 00000 n 
+0000005700 00000 n 
+0000005838 00000 n 
+0000007323 00000 n 
+0000007461 00000 n 
+0000008850 00000 n 
+0000008988 00000 n 
+0000010450 00000 n 
+0000010588 00000 n 
 trailer
-<< /Size 11 /Root 1 0 R >>
+<< /Size 19 /Root 1 0 R >>
 startxref
-7000
+12050
 %%EOF
