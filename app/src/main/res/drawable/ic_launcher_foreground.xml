@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Geometric Viewfinder Corners (Coffee Gold #DFB48C) -->
+    <!-- Top-Left -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M29,39 L29,31 Q29,29 31,29 L39,29"
+        android:strokeColor="#DFB48C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+    <!-- Top-Right -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M69,29 L77,29 Q79,29 79,31 L79,39"
+        android:strokeColor="#DFB48C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+    <!-- Bottom-Left -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M29,69 L29,77 Q29,79 31,79 L39,79"
+        android:strokeColor="#DFB48C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+    <!-- Bottom-Right -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M69,79 L77,79 Q79,79 79,77 L79,69"
+        android:strokeColor="#DFB48C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+
+    <!-- Crisp Document Page (Latte #FAF4EE) with folded corner -->
+    <path
+        android:fillColor="#FAF4EE"
+        android:pathData="M40,34 L61,34 L70,43 L70,71 Q70,74 67,74 L40,74 Q37,74 37,71 L37,37 Q37,34 40,34 Z" />
+
+    <!-- Folded corner accent -->
+    <path
+        android:fillColor="#DFB48C"
+        android:pathData="M61,34 L61,41 Q61,43 63,43 L70,43 Z" />
+
+    <!-- Document content lines -->
+    <path
+        android:fillColor="#5C341E"
+        android:pathData="M43,43 L56,43 A1.2,1.2 0 0,1 56,45.4 L43,45.4 A1.2,1.2 0 0,1 43,43 Z" />
+    <path
+        android:fillColor="#CBB6A2"
+        android:pathData="M43,49 L64,49 A1.1,1.1 0 0,1 64,51.2 L43,51.2 A1.1,1.1 0 0,1 43,49 Z" />
+    <path
+        android:fillColor="#CBB6A2"
+        android:pathData="M43,60 L64,60 A1.1,1.1 0 0,1 64,62.2 L43,62.2 A1.1,1.1 0 0,1 43,60 Z" />
+    <path
+        android:fillColor="#CBB6A2"
+        android:pathData="M43,66 L58,66 A1.1,1.1 0 0,1 58,68.2 L43,68.2 A1.1,1.1 0 0,1 43,66 Z" />
+
+    <!-- Soft golden scan beam glow -->
+    <path
+        android:fillColor="#44DFB48C"
+        android:pathData="M31,52.2 L77,52.2 L77,57.8 L31,57.8 Z" />
+
+    <!-- Crisp Golden Scan Laser Beam (#DFB48C) -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M30,55 L78,55"
+        android:strokeColor="#DFB48C"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.4" />
+</vector>

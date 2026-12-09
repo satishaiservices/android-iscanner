@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Restricted paths for secure offline PDF/JPG sharing via FileProvider -->
+    <cache-path
+        name="shared_exports"
+        path="exports/" />
+    <files-path
+        name="scanned_documents"
+        path="documents/" />
+</paths>

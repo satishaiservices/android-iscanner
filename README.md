@@ -1,3 +1,30 @@
-# android-iscanner
+# iScanner
 
-Android iScanner application repository.
+100% native, air-gapped offline Android document scanner built with Kotlin, Jetpack Compose Material 3, MVVM + Clean Architecture, and manual lazy dependency injection.
+
+## Tech Stack & Build Standard
+- **Package / App ID**: `in.satishyadav.iscanner` (`versionName = "1.0.0"`, `versionCode = 1`)
+- **Gradle**: `9.3.1` (`gradle/wrapper/gradle-wrapper.properties`)
+- **AGP / Kotlin**: `com.android.application` `9.1.0` (built-in Kotlin), Kotlin `2.4.20`, Compose Compiler & Serialization `2.4.20`, KSP `2.3.14`
+- **Compose BOM**: `2026.09.00` (Material 3 + `material3-window-size-class`)
+- **SDK Matrix**: `minSdk = 29` (Android 10), `targetSdk = 36`, `compileSdk = 37`, Java/JVM `21`
+- **Release Optimization**: R8 full minification (`isMinifyEnabled = true`) & resource shrinking (`isShrinkResources = true`)
+
+## Air-Gapped Offline Security
+- Declares **only** `android.permission.CAMERA` in `AndroidManifest.xml`
+- Zero network permissions (`INTERNET` / `ACCESS_NETWORK_STATE` omitted), zero HTTP or analytics SDKs
+- Uses Android Photo Picker & Storage Access Framework (`ACTION_OPEN_DOCUMENT` / `ACTION_CREATE_DOCUMENT`) instead of broad storage permissions
+- `android:allowBackup="false"` with strict `data_extraction_rules.xml` and `backup_rules.xml`
+- Private `FileProvider` (`in.satishyadav.iscanner.fileprovider`) restricted to `cache/exports/` and `files/documents/`
+
+## 5-Family Paired Day/Night Theme Engine
+Persisted via Jetpack DataStore `1.1.7` with a `06:00` / `18:00` Auto-Scheduler (`AUTO`, `DAY`, `NIGHT`), dynamic `BroadcastReceiver` (`ACTION_TIME_CHANGED`, `ACTION_TIMEZONE_CHANGED`, `ACTION_DATE_CHANGED`), and `WindowCompat` status/navigation bar icon polarity:
+
+1. **Coffee (Default)**: Day *Latte* (`#FAF4EE`) / Night *Espresso* (`#18110D`)
+2. **Aquatic Blue**: Day *Mist* (`#F2F5F8`) / Night *Abyss* (`#0E151B`)
+3. **Lavender**: Day *Lilac* (`#F6F3FA`) / Night *Velvet* (`#16121E`)
+4. **Emerald Sage**: Day *Mint* (`#F1F6F3`) / Night *Forest* (`#0F1713`)
+5. **Crimson Slate**: Day *Alabaster* (`#F7F3F3`) / Night *Obsidian* (`#171112`)
+
+## Cloud Builds
+Structured for synchronized GitHub cloud builds via `.github/workflows/android-build.yml` (JDK 21 + Android SDK + Gradle `9.3.1`), without requiring any local Android SDK or IDE installation.
