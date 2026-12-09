@@ -55,7 +55,7 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             all {
-                it.jvmArgs("-Xmx2048m")
+                jvmArgs("-Xmx2048m")
             }
         }
     }
@@ -63,11 +63,13 @@ android {
     lint {
         abortOnError = true
         checkReleaseBuilds = false
-        disable += setOf(
-            "GradleDependency",
-            "NewerVersionAvailable",
-            "AndroidGradlePluginVersion",
-            "ObsoleteLintCustomCheck"
+        disable.addAll(
+            listOf(
+                "GradleDependency",
+                "NewerVersionAvailable",
+                "AndroidGradlePluginVersion",
+                "ObsoleteLintCustomCheck"
+            )
         )
     }
 }
