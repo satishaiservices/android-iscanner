@@ -13,8 +13,19 @@ enum class CameraResolutionPreset(val label: String, val targetShortSidePx: Int)
     }
 }
 
+enum class DefaultExportFormat(val label: String) {
+    PDF("PDF"),
+    JPEG("JPEG");
+
+    companion object {
+        fun fromStorageKey(key: String?): DefaultExportFormat =
+            entries.firstOrNull { it.name == key } ?: PDF
+    }
+}
+
 data class ScannerSettings(
     val defaultQualityTier: ExportQualityTier = ExportQualityTier.MODERATE,
+    val defaultExportFormat: DefaultExportFormat = DefaultExportFormat.PDF,
     val cameraResolution: CameraResolutionPreset = CameraResolutionPreset.HIGH,
     val showGridLines: Boolean = true,
     val captureSoundEnabled: Boolean = true

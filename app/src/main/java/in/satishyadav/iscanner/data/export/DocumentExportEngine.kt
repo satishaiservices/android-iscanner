@@ -100,6 +100,28 @@ class DocumentExportEngine(
         true
     }
 
+    /**
+     * Computes live estimated export byte sizes across all 3 quality tiers for S6 UI display.
+     */
+    suspend fun estimateSizesByTier(
+        pages: List<ScannedPage>,
+        isPdf: Boolean
+    ): Map<ExportQualityTier, Long> = withContext(Dispatchers.IO) {
+        if (pages.isEmpty()) {
+            return@withContext ExportQualityTier.entries.associateWith { 0L }
+        }
+        val samplePage = pages.first()
+        ExportQualityTier.entries.associateWith { tier ->
+            val rendered = renderPageForExport(samplePage, tier)
+            val baos = ByteArrayOutputStream()
+            rendered.compress(Bitmap.CompressFormat.JPEG, tier.jpegQuality, baos)
+            rendered.recycle()
+            val singlePageJpegBytes = baos.size().toLong()
+            val overheadMultiplier = if (isPdf) 1.12 else 1.0
+            ((singlePageJpegBytes * pages.size) * overheadMultiplier).toLong().coerceAtLeast(1024L)
+        }
+    }
+
     suspend fun exportToPdf(
         document: ScannedDocument,
         pages: List<ScannedPage>,

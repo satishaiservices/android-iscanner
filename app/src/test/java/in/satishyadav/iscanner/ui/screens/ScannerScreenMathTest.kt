@@ -1,7 +1,11 @@
 package `in`.satishyadav.iscanner.ui.screens
 
+import `in`.satishyadav.iscanner.data.export.ExportQualityTier
 import `in`.satishyadav.iscanner.data.sensor.DeviceTiltState
+import `in`.satishyadav.iscanner.domain.model.CameraResolutionPreset
+import `in`.satishyadav.iscanner.domain.model.DefaultExportFormat
 import `in`.satishyadav.iscanner.domain.model.NormalizedPoint
+import `in`.satishyadav.iscanner.domain.model.ScannerSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -37,5 +41,19 @@ class ScannerScreenMathTest {
         assertTrue(DeviceTiltState(pitchDegrees = 3.5f, rollDegrees = -3.5f).isLevel)
         assertFalse(DeviceTiltState(pitchDegrees = 4.0f, rollDegrees = 0.0f).isLevel)
         assertFalse(DeviceTiltState(pitchDegrees = 0.0f, rollDegrees = -5.2f).isLevel)
+    }
+
+    @Test
+    fun `ScannerSettings enums parse cleanly and default safely`() {
+        assertEquals(DefaultExportFormat.PDF, DefaultExportFormat.fromStorageKey("PDF"))
+        assertEquals(DefaultExportFormat.JPEG, DefaultExportFormat.fromStorageKey("JPEG"))
+        assertEquals(DefaultExportFormat.PDF, DefaultExportFormat.fromStorageKey("UNKNOWN"))
+
+        assertEquals(CameraResolutionPreset.HIGH, CameraResolutionPreset.fromStorageKey("UNKNOWN"))
+        assertEquals(CameraResolutionPreset.MEDIUM, CameraResolutionPreset.fromStorageKey("MEDIUM"))
+
+        val defaults = ScannerSettings()
+        assertEquals(ExportQualityTier.MODERATE, defaults.defaultQualityTier)
+        assertEquals(DefaultExportFormat.PDF, defaults.defaultExportFormat)
     }
 }

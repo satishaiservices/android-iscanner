@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import `in`.satishyadav.iscanner.data.export.ExportQualityTier
 import `in`.satishyadav.iscanner.domain.model.CameraResolutionPreset
+import `in`.satishyadav.iscanner.domain.model.DefaultExportFormat
 import `in`.satishyadav.iscanner.domain.model.ScannerSettings
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
@@ -32,6 +33,7 @@ class ScannerSettingsDataSource(
                 defaultQualityTier = ExportQualityTier.entries.firstOrNull {
                     it.name == prefs[KEY_DEFAULT_QUALITY]
                 } ?: ExportQualityTier.MODERATE,
+                defaultExportFormat = DefaultExportFormat.fromStorageKey(prefs[KEY_DEFAULT_FORMAT]),
                 cameraResolution = CameraResolutionPreset.fromStorageKey(prefs[KEY_CAMERA_RESOLUTION]),
                 showGridLines = prefs[KEY_SHOW_GRID] ?: true,
                 captureSoundEnabled = prefs[KEY_CAPTURE_SOUND] ?: true
@@ -40,6 +42,10 @@ class ScannerSettingsDataSource(
 
     suspend fun setDefaultQualityTier(tier: ExportQualityTier) {
         context.scannerSettingsDataStore.edit { it[KEY_DEFAULT_QUALITY] = tier.name }
+    }
+
+    suspend fun setDefaultExportFormat(format: DefaultExportFormat) {
+        context.scannerSettingsDataStore.edit { it[KEY_DEFAULT_FORMAT] = format.name }
     }
 
     suspend fun setCameraResolution(preset: CameraResolutionPreset) {
@@ -56,6 +62,7 @@ class ScannerSettingsDataSource(
 
     private companion object {
         val KEY_DEFAULT_QUALITY = stringPreferencesKey("default_quality_tier")
+        val KEY_DEFAULT_FORMAT = stringPreferencesKey("default_export_format")
         val KEY_CAMERA_RESOLUTION = stringPreferencesKey("camera_resolution")
         val KEY_SHOW_GRID = booleanPreferencesKey("show_grid_lines")
         val KEY_CAPTURE_SOUND = booleanPreferencesKey("capture_sound_enabled")

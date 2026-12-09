@@ -26,6 +26,7 @@ import `in`.satishyadav.iscanner.domain.imaging.SignatureCodec
 import `in`.satishyadav.iscanner.domain.imaging.SignatureOverlayPlacement
 import `in`.satishyadav.iscanner.domain.model.CameraResolutionPreset
 import `in`.satishyadav.iscanner.domain.model.CaptureMode
+import `in`.satishyadav.iscanner.domain.model.DefaultExportFormat
 import `in`.satishyadav.iscanner.domain.model.FilterMode
 import `in`.satishyadav.iscanner.domain.model.NormalizedPoint
 import `in`.satishyadav.iscanner.domain.model.SavedSignature
@@ -58,14 +59,22 @@ data class DraftScanPage(
     val rawImagePath: String,
     val initialQuad: List<NormalizedPoint>,
     val confirmedQuad: List<NormalizedPoint>? = null,
-    val rotationDegrees: Int = 0
+    val rotationDegrees: Int = 0,
+    val warpedPreviewPath: String? = null,
+    val filterMode: FilterMode = FilterMode.ORIGINAL,
+    val isBlackAndWhite: Boolean = false
 )
 
 sealed interface AppRoute {
     data object Home : AppRoute
     data object CameraScanner : AppRoute
     data object BorderAdjustment : AppRoute
-    data class PageStudio(val documentId: String) : AppRoute
+    data object FilterStudio : AppRoute
+    data class DocumentReview(val documentId: String) : AppRoute
+    data class FinalExport(
+        val documentId: String,
+        val initialFormat: DefaultExportFormat
+    ) : AppRoute
 }
 
 sealed interface UiEvent {
@@ -109,6 +118,9 @@ class ScannerHomeViewModel(
     private val idCardSessionState = MutableStateFlow(IdCardSessionState())
     private val isProcessingState = MutableStateFlow(false)
 
+    // Tracks target document ID during batch saves or S5 -> Add Page append flows.
+    private var targetDocumentIdForSession: String? = null
+
     private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
 
@@ -116,20 +128,20 @@ class ScannerHomeViewModel(
         documentRepository.searchDocuments(query)
     }
 
+    private fun AppRoute.observedDocumentId(): String? = when (this) {
+        is AppRoute.DocumentReview -> documentId
+        is AppRoute.FinalExport -> documentId
+        else -> null
+    }
+
     private val activeDocFlow = routeState.flatMapLatest { route ->
-        if (route is AppRoute.PageStudio) {
-            documentRepository.observeDocument(route.documentId)
-        } else {
-            flowOf(null)
-        }
+        val docId = route.observedDocumentId()
+        if (docId != null) documentRepository.observeDocument(docId) else flowOf(null)
     }
 
     private val activePagesFlow = routeState.flatMapLatest { route ->
-        if (route is AppRoute.PageStudio) {
-            documentRepository.observePages(route.documentId)
-        } else {
-            flowOf(emptyList())
-        }
+        val docId = route.observedDocumentId()
+        if (docId != null) documentRepository.observePages(docId) else flowOf(emptyList())
     }
 
     private val flowGroupA = combine(
@@ -183,21 +195,34 @@ class ScannerHomeViewModel(
     }
 
     fun navigateToHome() {
+        targetDocumentIdForSession = null
         draftQueueState.value = emptyList()
         activeDraftIndexState.value = 0
         idCardSessionState.value = IdCardSessionState(captureMode = captureModeState.value)
         routeState.value = AppRoute.Home
     }
 
-    fun navigateToCamera() {
+    fun navigateToCamera(appendToDocumentId: String? = null) {
+        targetDocumentIdForSession = appendToDocumentId
         draftQueueState.value = emptyList()
         activeDraftIndexState.value = 0
+        if (appendToDocumentId != null) {
+            captureModeState.value = CaptureMode.SINGLE
+        }
         idCardSessionState.value = IdCardSessionState(captureMode = captureModeState.value)
         routeState.value = AppRoute.CameraScanner
     }
 
-    fun openDocument(document: ScannedDocument) {
-        routeState.value = AppRoute.PageStudio(document.id)
+    fun openDocumentReview(documentId: String) {
+        targetDocumentIdForSession = null
+        routeState.value = AppRoute.DocumentReview(documentId)
+    }
+
+    fun navigateToFinalExport(
+        documentId: String,
+        initialFormat: DefaultExportFormat = uiState.value.scannerSettings.defaultExportFormat
+    ) {
+        routeState.value = AppRoute.FinalExport(documentId, initialFormat)
     }
 
     fun selectCaptureMode(mode: CaptureMode) {
@@ -209,6 +234,10 @@ class ScannerHomeViewModel(
 
     fun setDefaultQualityTier(tier: ExportQualityTier) {
         viewModelScope.launch { scannerSettingsDataSource.setDefaultQualityTier(tier) }
+    }
+
+    fun setDefaultExportFormat(format: DefaultExportFormat) {
+        viewModelScope.launch { scannerSettingsDataSource.setDefaultExportFormat(format) }
     }
 
     fun setCameraResolution(preset: CameraResolutionPreset) {
@@ -265,8 +294,13 @@ class ScannerHomeViewModel(
         routeState.value = AppRoute.CameraScanner
     }
 
-    fun importUris(uris: List<Uri>) {
+    fun backFromFilterStudioToBorderAdjustment() {
+        routeState.value = AppRoute.BorderAdjustment
+    }
+
+    fun importUris(uris: List<Uri>, appendToDocumentId: String? = null) {
         if (uris.isEmpty()) return
+        targetDocumentIdForSession = appendToDocumentId
         viewModelScope.launch {
             isProcessingState.value = true
             try {
@@ -311,166 +345,182 @@ class ScannerHomeViewModel(
         }
     }
 
+    /**
+     * S3 Confirm: applies perspective warp & rotation, handles ID Card/Passport sequential
+     * Front -> Back -> A4 1:1 composition, and advances to S4 Enhancement & Filter Studio.
+     */
     fun confirmBorderAdjustment(quad: List<NormalizedPoint>, rotationDegrees: Int) {
         val drafts = draftQueueState.value.toMutableList()
         val idx = activeDraftIndexState.value
         if (idx !in drafts.indices) return
 
-        drafts[idx] = drafts[idx].copy(
+        val updatedDraft = drafts[idx].copy(
             confirmedQuad = quad,
             rotationDegrees = rotationDegrees
         )
+        drafts[idx] = updatedDraft
         draftQueueState.value = drafts
 
         val mode = captureModeState.value
-        if (mode == CaptureMode.ID_CARD || mode == CaptureMode.PASSPORT) {
-            handleIdOrPassportStep(drafts[idx], mode)
-            return
-        }
-
-        if (idx + 1 < drafts.size) {
-            activeDraftIndexState.value = idx + 1
-        } else {
-            finalizeDraftQueueToDatabase(drafts, mode)
-        }
-    }
-
-    private fun handleIdOrPassportStep(draft: DraftScanPage, mode: CaptureMode) {
-        val currentSession = idCardSessionState.value
         viewModelScope.launch {
             isProcessingState.value = true
             try {
-                val croppedPath = withContext(Dispatchers.IO) {
-                    val tempDir = File(appContext.cacheDir, "id_sides").apply { mkdirs() }
-                    val sideFile = File(tempDir, "side_${UUID.randomUUID()}.jpg")
-                    warpDraftToFile(draft, sideFile)
-                    sideFile.absolutePath
+                val warpedPath = withContext(Dispatchers.IO) {
+                    val previewDir = File(appContext.cacheDir, "warped_drafts").apply { mkdirs() }
+                    val outFile = File(previewDir, "warped_${UUID.randomUUID()}.jpg")
+                    warpDraftToFile(updatedDraft, outFile)
+                    outFile.absolutePath
                 }
 
-                if (currentSession.frontImagePath.isNullOrBlank()) {
-                    idCardSessionState.value = currentSession.copy(
-                        captureMode = mode,
-                        currentSide = IdCaptureSide.BACK,
-                        frontImagePath = croppedPath
-                    )
-                    draftQueueState.value = emptyList()
-                    routeState.value = AppRoute.CameraScanner
-                } else {
-                    val frontPath = currentSession.frontImagePath
-                    val documentId = UUID.randomUUID().toString()
-                    val title = documentRepository.allocateNextDocumentTitle()
-                    val now = System.currentTimeMillis()
-                    val docDir = scanStorageManager.documentDir(documentId)
-                    val a4OutFile = File(docDir, "page_01_a4.jpg")
-
-                    val ocrText = withContext(Dispatchers.IO) {
-                        val frontBmp = perspectiveWarper.decodeNormalizedBitmap(frontPath)
-                        val backBmp = perspectiveWarper.decodeNormalizedBitmap(croppedPath)
-                        if (frontBmp != null && backBmp != null) {
-                            val composed = idCardLayoutComposer.composeA4Layout(frontBmp, backBmp, mode)
-                            FileOutputStream(a4OutFile).use { out ->
-                                composed.compress(Bitmap.CompressFormat.JPEG, 94, out)
+                if (mode == CaptureMode.ID_CARD || mode == CaptureMode.PASSPORT) {
+                    val currentSession = idCardSessionState.value
+                    if (currentSession.frontImagePath.isNullOrBlank()) {
+                        idCardSessionState.value = currentSession.copy(
+                            captureMode = mode,
+                            currentSide = IdCaptureSide.BACK,
+                            frontImagePath = warpedPath
+                        )
+                        draftQueueState.value = emptyList()
+                        routeState.value = AppRoute.CameraScanner
+                        return@launch
+                    } else {
+                        val frontPath = currentSession.frontImagePath
+                        val composedA4Path = withContext(Dispatchers.IO) {
+                            val previewDir = File(appContext.cacheDir, "warped_drafts").apply { mkdirs() }
+                            val a4File = File(previewDir, "a4_${UUID.randomUUID()}.jpg")
+                            val frontBmp = perspectiveWarper.decodeNormalizedBitmap(frontPath)
+                            val backBmp = perspectiveWarper.decodeNormalizedBitmap(warpedPath)
+                            if (frontBmp != null && backBmp != null) {
+                                val composed = idCardLayoutComposer.composeA4Layout(frontBmp, backBmp, mode)
+                                FileOutputStream(a4File).use { out ->
+                                    composed.compress(Bitmap.CompressFormat.JPEG, 94, out)
+                                }
+                                frontBmp.recycle()
+                                backBmp.recycle()
+                                composed.recycle()
                             }
-                            frontBmp.recycle()
-                            backBmp.recycle()
-                            val text = runCatching { ocrTextExtractor.extractText(composed) }.getOrDefault("")
-                            composed.recycle()
-                            text
-                        } else {
-                            ""
+                            a4File.absolutePath
                         }
+                        drafts[idx] = updatedDraft.copy(warpedPreviewPath = composedA4Path)
+                        draftQueueState.value = drafts
+                        idCardSessionState.value = IdCardSessionState(captureMode = mode)
+                        routeState.value = AppRoute.FilterStudio
+                        return@launch
                     }
-
-                    val doc = ScannedDocument(
-                        id = documentId,
-                        title = title,
-                        captureMode = mode,
-                        pageCount = 1,
-                        thumbnailPath = a4OutFile.absolutePath,
-                        createdAtEpochMs = now,
-                        updatedAtEpochMs = now,
-                        extractedOcrText = ocrText
-                    )
-                    val page = ScannedPage(
-                        id = UUID.randomUUID().toString(),
-                        documentId = documentId,
-                        pageOrder = 0,
-                        rawImagePath = frontPath,
-                        processedImagePath = a4OutFile.absolutePath,
-                        cropQuad = draft.confirmedQuad ?: draft.initialQuad,
-                        rotationDegrees = 0,
-                        filterMode = FilterMode.ORIGINAL,
-                        isBlackAndWhite = false,
-                        signatureOverlayJson = null
-                    )
-                    documentRepository.saveDocumentWithPages(doc, listOf(page))
-                    idCardSessionState.value = IdCardSessionState(captureMode = mode)
-                    draftQueueState.value = emptyList()
-                    routeState.value = AppRoute.PageStudio(documentId)
                 }
+
+                drafts[idx] = updatedDraft.copy(warpedPreviewPath = warpedPath)
+                draftQueueState.value = drafts
+                routeState.value = AppRoute.FilterStudio
             } finally {
                 isProcessingState.value = false
             }
         }
     }
 
-    private fun finalizeDraftQueueToDatabase(drafts: List<DraftScanPage>, mode: CaptureMode) {
+    /**
+     * S4 Confirm: saves the processed page into the current document in Room (with OCR)
+     * and navigates to S5 (or next batch page's S3 if more batch pages remain).
+     */
+    fun confirmFilterStudio(
+        filterMode: FilterMode,
+        isBlackAndWhite: Boolean,
+        extraRotationDegrees: Int
+    ) {
+        val drafts = draftQueueState.value.toMutableList()
+        val idx = activeDraftIndexState.value
+        if (idx !in drafts.indices) return
+
+        val activeDraft = drafts[idx]
+        val warpedPath = activeDraft.warpedPreviewPath ?: return
+
         viewModelScope.launch {
             isProcessingState.value = true
             try {
-                val documentId = UUID.randomUUID().toString()
-                val title = documentRepository.allocateNextDocumentTitle()
+                val docId = targetDocumentIdForSession ?: UUID.randomUUID().toString()
+                targetDocumentIdForSession = docId
+                val docDir = scanStorageManager.documentDir(docId)
+
+                val existingDoc = documentRepository.observeDocument(docId).firstOrNull()
+                val existingPages = documentRepository.observePages(docId).firstOrNull().orEmpty()
+                val nextPageOrder = existingPages.size
                 val now = System.currentTimeMillis()
-                val docDir = scanStorageManager.documentDir(documentId)
 
-                val (pages, ocrCombined) = withContext(Dispatchers.IO) {
-                    val createdPages = mutableListOf<ScannedPage>()
-                    val ocrBuilder = StringBuilder()
+                val rawDest = File(docDir, "raw_${UUID.randomUUID()}.jpg")
+                val procDest = File(docDir, "proc_${UUID.randomUUID()}.jpg")
 
-                    drafts.forEachIndexed { index, draft ->
-                        val rawDest = File(docDir, "raw_${index + 1}.jpg")
-                        File(draft.rawImagePath).copyTo(rawDest, overwrite = true)
+                val pageOcr = withContext(Dispatchers.IO) {
+                    File(activeDraft.rawImagePath).copyTo(rawDest, overwrite = true)
 
-                        val procDest = File(docDir, "proc_${index + 1}.jpg")
-                        warpDraftToFile(draft, procDest)
-
-                        val pageText = runCatching {
-                            ocrTextExtractor.extractTextFromFile(procDest.absolutePath)
-                        }.getOrDefault("")
-                        if (pageText.isNotBlank()) {
-                            if (ocrBuilder.isNotEmpty()) ocrBuilder.append('\n')
-                            ocrBuilder.append(pageText)
+                    // Save warped bitmap (incorporating any extra rotation from S4)
+                    val decoded = perspectiveWarper.decodeNormalizedBitmap(warpedPath)
+                    if (decoded != null) {
+                        val rotated = if (extraRotationDegrees != 0) {
+                            val m = Matrix().apply { postRotate(extraRotationDegrees.toFloat()) }
+                            Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, m, true).also {
+                                if (it !== decoded) decoded.recycle()
+                            }
+                        } else {
+                            decoded
                         }
-
-                        createdPages += ScannedPage(
-                            id = UUID.randomUUID().toString(),
-                            documentId = documentId,
-                            pageOrder = index,
-                            rawImagePath = rawDest.absolutePath,
-                            processedImagePath = procDest.absolutePath,
-                            cropQuad = draft.confirmedQuad ?: draft.initialQuad,
-                            rotationDegrees = 0,
-                            filterMode = FilterMode.ORIGINAL,
-                            isBlackAndWhite = false,
-                            signatureOverlayJson = null
-                        )
+                        FileOutputStream(procDest).use { out ->
+                            rotated.compress(Bitmap.CompressFormat.JPEG, 94, out)
+                        }
+                        val ocr = runCatching { ocrTextExtractor.extractText(rotated) }.getOrDefault("")
+                        rotated.recycle()
+                        ocr
+                    } else {
+                        File(warpedPath).copyTo(procDest, overwrite = true)
+                        ""
                     }
-                    createdPages to ocrBuilder.toString()
                 }
 
-                val doc = ScannedDocument(
-                    id = documentId,
-                    title = title,
-                    captureMode = mode,
-                    pageCount = pages.size,
-                    thumbnailPath = pages.firstOrNull()?.processedImagePath.orEmpty(),
+                val newPage = ScannedPage(
+                    id = UUID.randomUUID().toString(),
+                    documentId = docId,
+                    pageOrder = nextPageOrder,
+                    rawImagePath = rawDest.absolutePath,
+                    processedImagePath = procDest.absolutePath,
+                    cropQuad = activeDraft.confirmedQuad ?: activeDraft.initialQuad,
+                    rotationDegrees = 0,
+                    filterMode = filterMode,
+                    isBlackAndWhite = isBlackAndWhite,
+                    signatureOverlayJson = null
+                )
+
+                val combinedPages = existingPages + newPage
+                val combinedOcr = listOfNotNull(
+                    existingDoc?.extractedOcrText?.takeIf { it.isNotBlank() },
+                    pageOcr.takeIf { it.isNotBlank() }
+                ).joinToString("\n")
+
+                val docToSave = existingDoc?.copy(
+                    pageCount = combinedPages.size,
+                    thumbnailPath = combinedPages.first().processedImagePath,
+                    updatedAtEpochMs = now,
+                    extractedOcrText = combinedOcr
+                ) ?: ScannedDocument(
+                    id = docId,
+                    title = documentRepository.allocateNextDocumentTitle(),
+                    captureMode = captureModeState.value,
+                    pageCount = combinedPages.size,
+                    thumbnailPath = combinedPages.first().processedImagePath,
                     createdAtEpochMs = now,
                     updatedAtEpochMs = now,
-                    extractedOcrText = ocrCombined
+                    extractedOcrText = combinedOcr
                 )
-                documentRepository.saveDocumentWithPages(doc, pages)
-                draftQueueState.value = emptyList()
-                routeState.value = AppRoute.PageStudio(documentId)
+
+                documentRepository.saveDocumentWithPages(docToSave, combinedPages)
+
+                if (idx + 1 < drafts.size) {
+                    activeDraftIndexState.value = idx + 1
+                    routeState.value = AppRoute.BorderAdjustment
+                } else {
+                    draftQueueState.value = emptyList()
+                    activeDraftIndexState.value = 0
+                    targetDocumentIdForSession = null
+                    routeState.value = AppRoute.DocumentReview(docId)
+                }
             } finally {
                 isProcessingState.value = false
             }
@@ -542,15 +592,22 @@ class ScannerHomeViewModel(
     fun deleteDocument(documentId: String) {
         viewModelScope.launch {
             documentRepository.deleteDocument(documentId)
-            if ((routeState.value as? AppRoute.PageStudio)?.documentId == documentId) {
+            val currentDocId = routeState.value.observedDocumentId()
+            if (currentDocId == documentId) {
                 routeState.value = AppRoute.Home
             }
         }
     }
 
-    fun updatePageFilter(pageId: String, filterMode: FilterMode, isBlackAndWhite: Boolean) {
+    fun reorderPages(documentId: String, orderedPageIds: List<String>) {
         viewModelScope.launch {
-            documentRepository.updatePageFilter(pageId, filterMode, isBlackAndWhite)
+            documentRepository.reorderPages(documentId, orderedPageIds)
+        }
+    }
+
+    fun deletePage(documentId: String, pageId: String) {
+        viewModelScope.launch {
+            documentRepository.deletePage(documentId, pageId)
         }
     }
 
@@ -576,8 +633,19 @@ class ScannerHomeViewModel(
                 colorArgb = colorArgb
             )
             documentRepository.updatePageSignatureOverlay(pageId, SignatureCodec.encodeOverlay(overlay))
-            _events.tryEmit(UiEvent.ShowMessage("Signature applied to page"))
+            _events.tryEmit(UiEvent.ShowMessage("Signature placed on page"))
         }
+    }
+
+    fun updatePageSignaturePlacement(pageId: String, overlay: SignatureOverlayPlacement?) {
+        viewModelScope.launch {
+            val encoded = overlay?.let { SignatureCodec.encodeOverlay(it) }
+            documentRepository.updatePageSignatureOverlay(pageId, encoded)
+        }
+    }
+
+    fun showMessage(message: String) {
+        _events.tryEmit(UiEvent.ShowMessage(message))
     }
 
     fun exportAndShare(
@@ -625,7 +693,7 @@ class ScannerHomeViewModel(
 
                 if (format == ExportFormat.JPG_GALLERY || safUri != null) {
                     _events.tryEmit(
-                        UiEvent.ShowMessage("Exported ${result.pageCount} page(s) (${result.totalBytes / 1024} KB)")
+                        UiEvent.ShowMessage("Saved ${result.pageCount} page(s) (${result.totalBytes / 1024} KB)")
                     )
                 } else {
                     val file = result.cacheFile ?: return@launch

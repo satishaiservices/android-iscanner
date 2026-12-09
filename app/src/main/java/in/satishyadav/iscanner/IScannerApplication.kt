@@ -3,6 +3,7 @@ package `in`.satishyadav.iscanner
 import android.app.Application
 import android.content.Context
 import `in`.satishyadav.iscanner.data.export.DocumentExportEngine
+import `in`.satishyadav.iscanner.data.export.DocumentPrintHelper
 import `in`.satishyadav.iscanner.data.imaging.MlKitOcrTextExtractor
 import `in`.satishyadav.iscanner.data.local.IScannerDatabase
 import `in`.satishyadav.iscanner.data.local.dao.DocumentDao
@@ -114,6 +115,13 @@ class AppContainer(appContext: Context) {
         DocumentExportEngine(
             appContext = appContext,
             secureDocumentFileProvider = secureDocumentFileProvider,
+            perspectiveWarper = perspectiveWarper,
+            filterEngine = documentFilterEngine
+        )
+    }
+
+    val documentPrintHelper: DocumentPrintHelper by lazy {
+        DocumentPrintHelper(
             perspectiveWarper = perspectiveWarper,
             filterEngine = documentFilterEngine
         )
