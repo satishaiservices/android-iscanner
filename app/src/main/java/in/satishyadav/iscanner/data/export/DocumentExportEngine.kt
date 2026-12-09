@@ -13,8 +13,12 @@ import android.os.Environment
 import android.provider.MediaStore
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.PDPage
+import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
+import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
 import com.tom_roush.pdfbox.pdmodel.encryption.StandardProtectionPolicy
+import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
 import `in`.satishyadav.iscanner.data.sharing.SecureDocumentFileProvider
 import `in`.satishyadav.iscanner.domain.imaging.DocumentFilterEngine
 import `in`.satishyadav.iscanner.domain.imaging.PerspectiveWarper
@@ -160,6 +164,16 @@ class DocumentExportEngine(
             }
         } finally {
             pdfDocument.close()
+        }
+
+        // Fallback to PdfBox JPEG-backed PDF generation when running on JVM/Robolectric
+        // where android.graphics.pdf.PdfDocument may emit empty/non-PDF output.
+        if (!hasValidPdfHeader(rawPdfFile)) {
+            writePdfViaPdfBox(
+                pages = pages.sortedBy { it.pageOrder },
+                tier = tier,
+                destinationFile = rawPdfFile
+            )
         }
 
         val shouldEncrypt = !password.isNullOrBlank() && encryptionLevel != PdfEncryptionLevel.NONE
@@ -325,6 +339,45 @@ class DocumentExportEngine(
             totalBytes = totalBytes,
             exportedUris = savedUris
         )
+    }
+
+    private fun hasValidPdfHeader(file: File): Boolean {
+        if (!file.exists() || file.length() < 8L) return false
+        return runCatching {
+            file.inputStream().use { input ->
+                val header = ByteArray(5)
+                val read = input.read(header)
+                read == 5 && String(header, Charsets.US_ASCII) == "%PDF-"
+            }
+        }.getOrDefault(false)
+    }
+
+    private fun writePdfViaPdfBox(
+        pages: List<ScannedPage>,
+        tier: ExportQualityTier,
+        destinationFile: File
+    ) {
+        check(pdfBoxInitialized)
+        PDDocument().use { pdDoc ->
+            pages.forEach { page ->
+                val rendered = renderPageForExport(page, tier)
+                val jpegBytes = ByteArrayOutputStream().use { baos ->
+                    rendered.compress(Bitmap.CompressFormat.JPEG, tier.jpegQuality, baos)
+                    baos.toByteArray()
+                }
+                val imgW = rendered.width.toFloat().coerceAtLeast(1f)
+                val imgH = rendered.height.toFloat().coerceAtLeast(1f)
+                rendered.recycle()
+
+                val pdPage = PDPage(PDRectangle(imgW, imgH))
+                pdDoc.addPage(pdPage)
+                val pdImage = JPEGFactory.createFromByteArray(pdDoc, jpegBytes)
+                PDPageContentStream(pdDoc, pdPage).use { stream ->
+                    stream.drawImage(pdImage, 0f, 0f, imgW, imgH)
+                }
+            }
+            pdDoc.save(destinationFile)
+        }
     }
 
     private fun encryptPdfWithPdfBox(
