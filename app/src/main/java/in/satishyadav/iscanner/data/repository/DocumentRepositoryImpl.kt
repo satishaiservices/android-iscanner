@@ -1,5 +1,6 @@
 package `in`.satishyadav.iscanner.data.repository
 
+import androidx.room.withTransaction
 import `in`.satishyadav.iscanner.data.local.IScannerDatabase
 import `in`.satishyadav.iscanner.data.local.dao.DocumentDao
 import `in`.satishyadav.iscanner.data.local.dao.SignatureDao
@@ -125,22 +126,27 @@ class DocumentRepositoryImpl(
 
     override suspend fun deletePage(documentId: String, pageId: String) =
         withContext(Dispatchers.IO) {
-            documentDao.deletePageAndReindex(
-                documentId = documentId,
-                pageId = pageId,
-                updatedAtEpochMs = System.currentTimeMillis()
-            ) { deletedPage ->
+            val deletedPage = database.withTransaction {
+                documentDao.deletePageAndReindex(
+                    documentId = documentId,
+                    pageId = pageId,
+                    updatedAtEpochMs = System.currentTimeMillis()
+                )
+            }
+            if (deletedPage != null) {
                 scanStorageManager.deletePageFiles(
                     rawImagePath = deletedPage.rawImagePath,
                     processedImagePath = deletedPage.processedImagePath
                 )
             }
-            Unit
         }
 
     override suspend fun deleteDocument(documentId: String) = withContext(Dispatchers.IO) {
-        documentDao.deleteDocumentCascadeAndCleanStorage(documentId = documentId) { id ->
-            scanStorageManager.deleteDocumentDirectory(id)
+        val deletedRows = database.withTransaction {
+            documentDao.deleteDocumentById(documentId)
+        }
+        if (deletedRows > 0) {
+            scanStorageManager.deleteDocumentDirectory(documentId)
         }
         Unit
     }

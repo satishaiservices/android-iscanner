@@ -55,7 +55,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Mandatory QA Gate (Unit Tests & Android Lint)
-        run: ./gradlew testDebugUnitTest lintDebug --no-daemon --stacktrace
+        run: |
+          set +e
+          ./gradlew testDebugUnitTest lintDebug --no-daemon --console=plain > /tmp/qa-gradle.log 2>&1
+          EXIT_CODE=$?
+          cat /tmp/qa-gradle.log
+          if [ $EXIT_CODE -ne 0 ]; then
+            ERR_SUMMARY=$(grep -E "FAILURE:|What went wrong:|> |e: |ERROR:" /tmp/qa-gradle.log | head -n 25 | tr '\n' ' ')
+            echo "::error::Gradle QA Gate failed (exit $EXIT_CODE): $ERR_SUMMARY"
+            exit $EXIT_CODE
+          fi
 
       - name: Upload QA Test & Lint Reports
         if: always()

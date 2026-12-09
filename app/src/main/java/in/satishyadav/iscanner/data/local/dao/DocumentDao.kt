@@ -156,8 +156,7 @@ interface DocumentDao {
     suspend fun deletePageAndReindex(
         documentId: String,
         pageId: String,
-        updatedAtEpochMs: Long,
-        onCleanupPageFiles: (ScannedPageEntity) -> Unit = {}
+        updatedAtEpochMs: Long
     ): ScannedPageEntity? {
         val target = getPageById(pageId) ?: return null
         deletePageById(pageId)
@@ -173,19 +172,6 @@ interface DocumentDao {
             thumbnailPath = remaining.firstOrNull()?.processedImagePath.orEmpty(),
             updatedAtEpochMs = updatedAtEpochMs
         )
-        onCleanupPageFiles(target)
         return target
-    }
-
-    @Transaction
-    suspend fun deleteDocumentCascadeAndCleanStorage(
-        documentId: String,
-        onCleanupDocumentDir: (String) -> Unit
-    ): Int {
-        val deletedRows = deleteDocumentById(documentId)
-        if (deletedRows > 0) {
-            onCleanupDocumentDir(documentId)
-        }
-        return deletedRows
     }
 }
