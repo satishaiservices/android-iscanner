@@ -1,0 +1,123 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R 7 0 R 9 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2394 >>
+stream
+0.149 0.106 0.078 rg
+0 742 595 100 re f
+0.875 0.706 0.549 rg
+0 738 595 4 re f
+BT /F2 22 Tf 0.980 0.957 0.933 rg 42 794 Td (iScanner User Manual) Tj ET
+BT /F1 11 Tf 0.875 0.706 0.549 rg 42 768 Td (Version 1.0.0  |  100% Native Air-Gapped Android Document Scanner) Tj ET
+BT /F2 13 Tf 0.361 0.204 0.118 rg 42 702 Td (1. Air-Gapped Offline Security Architecture) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 682 Td (- Declares ONLY android.permission.CAMERA for live document capture.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 666 Td (- Zero INTERNET or ACCESS_NETWORK_STATE permissions; zero analytics or cloud SDKs.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 650 Td (- Imports images/PDFs via Android Photo Picker and Storage Access Framework \(SAF\).) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 634 Td (- Exports documents via SAF ACTION_CREATE_DOCUMENT without broad storage access.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 618 Td (- Disables cloud backups & device transfers \(allowBackup=false\) for total privacy.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 602 Td (- Shares PDFs/JPGs solely through private FileProvider \(in.satishyadav.iscanner.fileprovider\).) Tj ET
+BT /F2 13 Tf 0.361 0.204 0.118 rg 42 574 Td (2. Local Storage & Offline Search \(SQLite WAL\)) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 554 Td (- Persists documents, pages, and signatures in local SQLite \(iscanner.db, WAL mode\).) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 538 Td (- Auto-names new scans sequentially \(Document01, Document02, ...\).) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 522 Td (- Indexes extracted OCR text locally for instant offline keyword search.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 506 Td (- Deleting a document atomically removes database rows and internal scan bitmaps.) Tj ET
+BT /F2 13 Tf 0.361 0.204 0.118 rg 42 478 Td (3. Adaptive Portrait & Landscape Workspace) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 458 Td (- Edge-to-edge Material 3 layout adapts dynamically via WindowSizeClass.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 442 Td (- Compact screens use a bottom navigation bar; wider/landscape screens use a rail.) Tj ET
+0.796 0.714 0.635 RG 0.8 w 42 48 m 553 48 l S
+BT /F1 9 Tf 0.361 0.204 0.118 rg 42 32 Td (iScanner v1.0.0 - 100% Air-Gapped Offline Document Scanner) Tj ET
+BT /F1 9 Tf 0.361 0.204 0.118 rg 500 32 Td (Page 1 of 3) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2015 >>
+stream
+0.149 0.106 0.078 rg
+0 742 595 100 re f
+0.875 0.706 0.549 rg
+0 738 595 4 re f
+BT /F2 22 Tf 0.980 0.957 0.933 rg 42 794 Td (Scanning, Editing & Signatures) Tj ET
+BT /F1 11 Tf 0.875 0.706 0.549 rg 42 768 Td (Capture Modes, Perspective Cropping, Image Filters & Page Management) Tj ET
+BT /F2 13 Tf 0.361 0.204 0.118 rg 42 702 Td (4. Supported Capture Modes) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 682 Td (- SINGLE: Fast one-page scan directly into your offline document vault.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 666 Td (- BATCH: Continuous multi-page capture session with automatic ordering.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 650 Td (- ID_CARD: Dedicated front-and-back alignment workflow for identity cards.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 634 Td (- PASSPORT: Precision framing optimized for passport spreads.) Tj ET
+BT /F2 13 Tf 0.361 0.204 0.118 rg 42 606 Td (5. Page Geometry & Filter Engine) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 586 Td (- Normalized 4-corner perspective crop quad \([0..1] coordinates per corner\).) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 570 Td (- Lossless 90-degree step rotation \(0, 90, 180, 270 degrees\).) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 554 Td (- Filter presets: ORIGINAL, PHOTO, DOCS, and CLEAR, plus Black & White toggle.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 538 Td (- Reorder pages, delete individual pages, or rename documents anytime.) Tj ET
+BT /F2 13 Tf 0.361 0.204 0.118 rg 42 510 Td (6. Reusable Offline Signatures) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 490 Td (- Draw and save vector stroke signatures locally in the signatures table.) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 474 Td (- Stamp saved signatures onto any scanned page with persisted overlay metadata.) Tj ET
+0.796 0.714 0.635 RG 0.8 w 42 48 m 553 48 l S
+BT /F1 9 Tf 0.361 0.204 0.118 rg 42 32 Td (iScanner v1.0.0 - 100% Air-Gapped Offline Document Scanner) Tj ET
+BT /F1 9 Tf 0.361 0.204 0.118 rg 500 32 Td (Page 2 of 3) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 1750 >>
+stream
+0.149 0.106 0.078 rg
+0 742 595 100 re f
+0.875 0.706 0.549 rg
+0 738 595 4 re f
+BT /F2 22 Tf 0.980 0.957 0.933 rg 42 794 Td (Themes, Auto-Scheduler & Developer) Tj ET
+BT /F1 11 Tf 0.875 0.706 0.549 rg 42 768 Td (5-Family Paired Day/Night Engine & Attribution) Tj ET
+BT /F2 13 Tf 0.361 0.204 0.118 rg 42 702 Td (7. 5-Family Paired Day/Night Theme Engine) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 682 Td (- Coffee \(Default\): Day Latte / Night Espresso) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 666 Td (- Aquatic Blue: Day Mist / Night Abyss) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 650 Td (- Lavender: Day Lilac / Night Velvet) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 634 Td (- Emerald Sage: Day Mint / Night Forest) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 618 Td (- Crimson Slate: Day Alabaster / Night Obsidian) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 602 Td (- Auto-Scheduler switches to Day at 06:00 and Night at 18:00, or pin Day/Night.) Tj ET
+BT /F2 13 Tf 0.361 0.204 0.118 rg 42 574 Td (8. Developer & Contact) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 554 Td (- Created by Satish Yadav \(Software Development Engineer & Creative Freelancer\).) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 538 Td (- Email: hello@satishyadav.in   |   Website: https://www.satishyadav.in) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 522 Td (- Phone / WhatsApp: +91-973-833-0729 \(India\)) Tj ET
+BT /F1 10.5 Tf 0.137 0.082 0.051 rg 52 506 Td (- LinkedIn: https://www.linkedin.com/in/satish-yadav-69133317a/) Tj ET
+0.796 0.714 0.635 RG 0.8 w 42 48 m 553 48 l S
+BT /F1 9 Tf 0.361 0.204 0.118 rg 42 32 Td (iScanner v1.0.0 - 100% Air-Gapped Offline Document Scanner) Tj ET
+BT /F1 9 Tf 0.361 0.204 0.118 rg 500 32 Td (Page 3 of 3) Tj ET
+endstream
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000203 00000 n 
+0000000278 00000 n 
+0000000414 00000 n 
+0000002859 00000 n 
+0000002995 00000 n 
+0000005061 00000 n 
+0000005198 00000 n 
+trailer
+<< /Size 11 /Root 1 0 R >>
+startxref
+7000
+%%EOF

@@ -36,6 +36,24 @@ class SecureDocumentFileProvider(
         }
     }
 
+    fun createViewIntent(file: File, mimeType: String): Intent {
+        val contentUri = uriForFile(file)
+        return Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(contentUri, mimeType)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    }
+
+    fun prepareAssetInExportsCache(assetName: String): File {
+        val outFile = File(exportsCacheDir(), assetName)
+        appContext.assets.open(assetName).use { input ->
+            outFile.outputStream().use { output ->
+                input.copyTo(output)
+            }
+        }
+        return outFile
+    }
+
     private companion object {
         const val EXPORTS_SUBDIR = "exports"
         const val DOCUMENTS_SUBDIR = "documents"

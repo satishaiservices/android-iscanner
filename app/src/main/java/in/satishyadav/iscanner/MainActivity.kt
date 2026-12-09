@@ -29,7 +29,8 @@ class MainActivity : ComponentActivity() {
 
     private val scannerHomeViewModel: ScannerHomeViewModel by viewModels {
         ScannerHomeViewModel.Factory(
-            secureDocumentFileProvider = appContainer.secureDocumentFileProvider
+            secureDocumentFileProvider = appContainer.secureDocumentFileProvider,
+            documentRepository = appContainer.documentRepository
         )
     }
 
@@ -48,11 +49,15 @@ class MainActivity : ComponentActivity() {
                     windowSizeClass = windowSizeClass,
                     resolvedTheme = resolvedTheme,
                     scannerUiState = scannerUiState,
+                    secureDocumentFileProvider = appContainer.secureDocumentFileProvider,
                     onSelectThemeFamily = themeViewModel::selectFamily,
                     onSelectScheduleMode = themeViewModel::selectScheduleMode,
                     onCameraPermissionResult = scannerHomeViewModel::onCameraPermissionResult,
                     onDocumentImported = scannerHomeViewModel::onDocumentImported,
-                    onDocumentExported = scannerHomeViewModel::onDocumentExported
+                    onDocumentExported = scannerHomeViewModel::onDocumentExported,
+                    onSearchQueryChanged = scannerHomeViewModel::onSearchQueryChanged,
+                    onCreateDocument = scannerHomeViewModel::createNewDocument,
+                    onDeleteDocument = scannerHomeViewModel::deleteDocument
                 )
             }
         }

@@ -2,10 +2,16 @@ package `in`.satishyadav.iscanner
 
 import android.app.Application
 import android.content.Context
+import `in`.satishyadav.iscanner.data.local.IScannerDatabase
+import `in`.satishyadav.iscanner.data.local.dao.DocumentDao
+import `in`.satishyadav.iscanner.data.local.dao.SignatureDao
 import `in`.satishyadav.iscanner.data.preferences.ThemePreferencesDataSource
+import `in`.satishyadav.iscanner.data.repository.DocumentRepositoryImpl
 import `in`.satishyadav.iscanner.data.repository.ThemePreferencesRepositoryImpl
 import `in`.satishyadav.iscanner.data.sharing.SecureDocumentFileProvider
+import `in`.satishyadav.iscanner.data.storage.ScanStorageManager
 import `in`.satishyadav.iscanner.data.time.SystemTimeChangeObserver
+import `in`.satishyadav.iscanner.domain.repository.DocumentRepository
 import `in`.satishyadav.iscanner.domain.repository.ThemePreferencesRepository
 import `in`.satishyadav.iscanner.domain.time.DayNightScheduleEvaluator
 import `in`.satishyadav.iscanner.domain.time.TimeChangeSignal
@@ -50,6 +56,31 @@ class AppContainer(appContext: Context) {
 
     val secureDocumentFileProvider: SecureDocumentFileProvider by lazy {
         SecureDocumentFileProvider(appContext)
+    }
+
+    val database: IScannerDatabase by lazy {
+        IScannerDatabase.create(appContext)
+    }
+
+    val documentDao: DocumentDao by lazy {
+        database.documentDao()
+    }
+
+    val signatureDao: SignatureDao by lazy {
+        database.signatureDao()
+    }
+
+    val scanStorageManager: ScanStorageManager by lazy {
+        ScanStorageManager(appContext)
+    }
+
+    val documentRepository: DocumentRepository by lazy {
+        DocumentRepositoryImpl(
+            database = database,
+            documentDao = documentDao,
+            signatureDao = signatureDao,
+            scanStorageManager = scanStorageManager
+        )
     }
 }
 

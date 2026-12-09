@@ -28,3 +28,7 @@ Persisted via Jetpack DataStore `1.1.7` with a `06:00` / `18:00` Auto-Scheduler 
 
 ## Cloud Builds
 Structured for synchronized GitHub cloud builds via `.github/workflows/android-build.yml` (JDK 21 + Android SDK + Gradle `9.3.1`), without requiring any local Android SDK or IDE installation.
+
+## Local Persistence & User Manual
+- **Room SQLite (`2.7.1`, KSP, `JournalMode.WRITE_AHEAD_LOGGING`, `iscanner.db`)**: Stores `documents`, `pages` (cascading delete + `filesDir/scans/<documentId>/` cleanup), and `signatures`, with reactive `Flow` search over titles and offline OCR text.
+- **About & Offline Manual**: `AboutDialog` (accessible from the top bar, bottom bar, and Settings) includes developer attribution, one-tap contact launchers + clipboard copy, and an offline `PdfRenderer` viewer for `assets/User_Manual.pdf` with `FileProvider` Share/Open support.
