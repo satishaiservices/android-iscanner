@@ -124,6 +124,7 @@ import `in`.satishyadav.iscanner.domain.model.ScannedDocument
 import `in`.satishyadav.iscanner.domain.model.ScannedPage
 import `in`.satishyadav.iscanner.ui.components.RenameDocumentDialog
 import `in`.satishyadav.iscanner.ui.components.SignaturePadDialog
+import `in`.satishyadav.iscanner.ui.components.ThumbnailCache
 import java.io.File
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -932,13 +933,8 @@ private fun ThumbnailTile(
     onDelete: () -> Unit
 ) {
     val thumb by produceState<Bitmap?>(initialValue = null, key1 = page.processedImagePath) {
-        value = withContext(Dispatchers.IO) {
-            val path = page.processedImagePath.ifBlank { page.rawImagePath }
-            val file = File(path)
-            if (!file.exists()) return@withContext null
-            val opts = BitmapFactory.Options().apply { inSampleSize = 6 }
-            BitmapFactory.decodeFile(file.absolutePath, opts)
-        }
+        val path = page.processedImagePath.ifBlank { page.rawImagePath }
+        value = ThumbnailCache.loadThumbnail(path, maxDimensionPx = 240)
     }
 
     Column(

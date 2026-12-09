@@ -102,6 +102,7 @@ import `in`.satishyadav.iscanner.domain.model.ThemeScheduleMode
 import `in`.satishyadav.iscanner.ui.components.DefaultScanQualityDialog
 import `in`.satishyadav.iscanner.ui.components.RenameDocumentDialog
 import `in`.satishyadav.iscanner.ui.components.ThemeColorSelectorDialog
+import `in`.satishyadav.iscanner.ui.components.ThumbnailCache
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -531,13 +532,7 @@ private fun DocumentCardItem(
     }
 
     val thumbnail by produceState<Bitmap?>(initialValue = null, key1 = document.thumbnailPath) {
-        value = withContext(Dispatchers.IO) {
-            if (document.thumbnailPath.isBlank()) return@withContext null
-            val file = File(document.thumbnailPath)
-            if (!file.exists()) return@withContext null
-            val opts = BitmapFactory.Options().apply { inSampleSize = 4 }
-            BitmapFactory.decodeFile(file.absolutePath, opts)
-        }
+        value = ThumbnailCache.loadThumbnail(document.thumbnailPath, maxDimensionPx = 280)
     }
 
     Card(

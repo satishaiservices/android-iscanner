@@ -71,6 +71,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -159,15 +160,18 @@ fun S2CameraScannerScreen(
     var showCameraSettings by remember { mutableStateOf(false) }
     var isCapturing by remember { mutableStateOf(false) }
 
-    var liveQuad by remember { mutableStateOf(perspectiveWarper.fallbackQuad()) }
-    var steadyProgress by remember { mutableFloatStateOf(0f) }
+    val liveQuadState = remember { mutableStateOf(perspectiveWarper.fallbackQuad()) }
+    val steadyProgressState = remember { mutableFloatStateOf(0f) }
     var lastAutoCaptureMs by remember { mutableLongStateOf(0L) }
 
     val sensorObserver = remember(context) { DeviceLevelSensorObserver(context.applicationContext) }
-    val tiltState by if (levelerEnabled) {
+    val tiltStateHolder = if (levelerEnabled) {
         sensorObserver.observeTilt().collectAsStateWithLifecycle(initialValue = DeviceTiltState())
     } else {
         remember { mutableStateOf(DeviceTiltState()) }
+    }
+    val isDeviceLevel by remember {
+        derivedStateOf { tiltStateHolder.value.isLevel }
     }
 
     val shutterSound = remember {
@@ -198,7 +202,7 @@ fun S2CameraScannerScreen(
         val draftDir = File(context.cacheDir, "draft_captures").apply { mkdirs() }
         val outputFile = File(draftDir, "scan_${UUID.randomUUID()}.jpg")
         val outputOptions = ImageCapture.OutputFileOptions.Builder(outputFile).build()
-        val capturedQuad = liveQuad
+        val capturedQuad = liveQuadState.value
 
         imageCapture.takePicture(
             outputOptions,
@@ -206,7 +210,7 @@ fun S2CameraScannerScreen(
             object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
                     isCapturing = false
-                    steadyProgress = 0f
+                    steadyProgressState.floatValue = 0f
                     onPhotoCaptured(outputFile.absolutePath, capturedQuad, autoTiltEnabled)
                 }
 
@@ -218,9 +222,12 @@ fun S2CameraScannerScreen(
     }
 
     // Trigger auto-capture when steadyProgress reaches 1f
-    LaunchedEffect(steadyProgress, autoCaptureEnabled) {
+    val isSteadyReady by remember {
+        derivedStateOf { steadyProgressState.floatValue >= 1f }
+    }
+    LaunchedEffect(isSteadyReady, autoCaptureEnabled) {
         val now = System.currentTimeMillis()
-        if (autoCaptureEnabled && steadyProgress >= 1f && !isCapturing && now - lastAutoCaptureMs > 2_500L) {
+        if (autoCaptureEnabled && isSteadyReady && !isCapturing && now - lastAutoCaptureMs > 2_500L) {
             lastAutoCaptureMs = now
             triggerCapture()
         }
@@ -232,20 +239,24 @@ fun S2CameraScannerScreen(
             .background(Color.Black)
     ) {
         if (hasCameraPermission) {
-            // Full-bleed CameraX PreviewView
+            // Full-bleed CameraX PreviewView in fast PERFORMANCE (SurfaceView) mode
             val previewView = remember {
                 PreviewView(context).apply {
-                    implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                    implementationMode = PreviewView.ImplementationMode.PERFORMANCE
                     scaleType = PreviewView.ScaleType.FILL_CENTER
                 }
             }
 
+            LaunchedEffect(flashMode) {
+                imageCaptureRef?.flashMode = flashMode
+            }
+
             DisposableEffect(
                 lifecycleOwner,
-                scannerSettings.cameraResolution,
-                flashMode
+                scannerSettings.cameraResolution
             ) {
                 val cameraProviderFuture = ProcessCameraProvider.getInstance(context)
+                val mainExecutor = ContextCompat.getMainExecutor(context)
                 val listener = Runnable {
                     val cameraProvider = cameraProviderFuture.get()
                     val resolutionSelector = ResolutionSelector.Builder()
@@ -268,6 +279,7 @@ fun S2CameraScannerScreen(
 
                     val capture = ImageCapture.Builder()
                         .setFlashMode(flashMode)
+                        .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
                         .setResolutionSelector(resolutionSelector)
                         .build()
                     imageCaptureRef = capture
@@ -278,7 +290,14 @@ fun S2CameraScannerScreen(
                         .also { analysis ->
                             var previousQuad = perspectiveWarper.fallbackQuad()
                             var steadyFrames = 0
+                            var lastAnalyzedMs = 0L
                             analysis.setAnalyzer(analysisExecutor) { imageProxy ->
+                                val now = android.os.SystemClock.elapsedRealtime()
+                                if (now - lastAnalyzedMs < 95L) {
+                                    imageProxy.close()
+                                    return@setAnalyzer
+                                }
+                                lastAnalyzedMs = now
                                 val detected = analyzeProxyQuad(imageProxy, perspectiveWarper)
                                 val delta = quadMaxDelta(previousQuad, detected)
                                 val isNotFallback = detected != perspectiveWarper.fallbackQuad()
@@ -288,8 +307,11 @@ fun S2CameraScannerScreen(
                                     steadyFrames = (steadyFrames - 1).coerceAtLeast(0)
                                 }
                                 previousQuad = detected
-                                liveQuad = detected
-                                steadyProgress = steadyFrames / 6f
+                                val nextProgress = steadyFrames / 6f
+                                mainExecutor.execute {
+                                    liveQuadState.value = detected
+                                    steadyProgressState.floatValue = nextProgress
+                                }
                                 imageProxy.close()
                             }
                         }
@@ -306,7 +328,7 @@ fun S2CameraScannerScreen(
                     }
                 }
 
-                cameraProviderFuture.addListener(listener, ContextCompat.getMainExecutor(context))
+                cameraProviderFuture.addListener(listener, mainExecutor)
                 onDispose {
                     runCatching { cameraProviderFuture.get().unbindAll() }
                 }
@@ -317,12 +339,12 @@ fun S2CameraScannerScreen(
                 modifier = Modifier.fillMaxSize()
             )
 
-            // Real-time Green Quad + Grid + Animated Scan Line + Leveler HUD
+            // Real-time Green Quad + Grid + Animated Scan Line + Leveler HUD (draw-phase only)
             CameraHudOverlayCanvas(
-                quad = liveQuad,
+                quadProvider = { liveQuadState.value },
                 showGrid = scannerSettings.showGridLines,
                 levelerEnabled = levelerEnabled,
-                tiltState = tiltState,
+                tiltProvider = { tiltStateHolder.value },
                 modifier = Modifier.fillMaxSize()
             )
         } else {
@@ -384,7 +406,7 @@ fun S2CameraScannerScreen(
                     icon = Icons.Outlined.Adjust,
                     contentDescription = "Gyroscope Leveler HUD",
                     active = levelerEnabled,
-                    activeTint = if (tiltState.isLevel) HUD_GREEN else HUD_GOLD,
+                    activeTint = if (isDeviceLevel) HUD_GREEN else HUD_GOLD,
                     onClick = { levelerEnabled = !levelerEnabled }
                 )
 
@@ -489,7 +511,7 @@ fun S2CameraScannerScreen(
                     ShutterButton(
                         isCapturing = isCapturing,
                         autoCaptureEnabled = autoCaptureEnabled,
-                        steadyProgress = steadyProgress,
+                        steadyProgressProvider = { steadyProgressState.floatValue },
                         enabled = hasCameraPermission,
                         onClick = { triggerCapture() }
                     )
@@ -528,7 +550,7 @@ fun S2CameraScannerScreen(
                         ShutterButton(
                             isCapturing = isCapturing,
                             autoCaptureEnabled = autoCaptureEnabled,
-                            steadyProgress = steadyProgress,
+                            steadyProgressProvider = { steadyProgressState.floatValue },
                             enabled = hasCameraPermission,
                             onClick = { triggerCapture() }
                         )
@@ -584,7 +606,7 @@ private fun HudIconToggle(
 private fun ShutterButton(
     isCapturing: Boolean,
     autoCaptureEnabled: Boolean,
-    steadyProgress: Float,
+    steadyProgressProvider: () -> Float,
     enabled: Boolean,
     onClick: () -> Unit
 ) {
@@ -600,11 +622,12 @@ private fun ShutterButton(
                 color = HUD_LATTE.copy(alpha = 0.35f),
                 style = Stroke(width = 4.dp.toPx())
             )
-            if (autoCaptureEnabled && steadyProgress > 0f) {
+            val progress = steadyProgressProvider()
+            if (autoCaptureEnabled && progress > 0f) {
                 drawArc(
                     color = HUD_GREEN,
                     startAngle = -90f,
-                    sweepAngle = 360f * steadyProgress,
+                    sweepAngle = 360f * progress,
                     useCenter = false,
                     style = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
                 )
@@ -730,10 +753,10 @@ private fun CaptureModeRow(
 
 @Composable
 private fun CameraHudOverlayCanvas(
-    quad: List<NormalizedPoint>,
+    quadProvider: () -> List<NormalizedPoint>,
     showGrid: Boolean,
     levelerEnabled: Boolean,
-    tiltState: DeviceTiltState,
+    tiltProvider: () -> DeviceTiltState,
     modifier: Modifier = Modifier
 ) {
     val transition = rememberInfiniteTransition(label = "scan_line")
@@ -750,6 +773,7 @@ private fun CameraHudOverlayCanvas(
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
+        val quad = quadProvider()
 
         // Rule-of-thirds grid lines
         if (showGrid) {
@@ -792,6 +816,7 @@ private fun CameraHudOverlayCanvas(
 
         // Live gyroscope pitch/roll bubble & crosshair HUD
         if (levelerEnabled) {
+            val tiltState = tiltProvider()
             val center = Offset(w * 0.5f, h * 0.5f)
             val ringRadius = 38.dp.toPx()
             val hudColor = if (tiltState.isLevel) HUD_GREEN else HUD_GOLD
@@ -907,11 +932,25 @@ private fun analyzeProxyQuad(
         val ny = ty.toFloat() / (targetH - 1)
         for (tx in 0 until targetW) {
             val nx = tx.toFloat() / (targetW - 1)
-            val (sx, sy) = when (rotation) {
-                90 -> (ny * (width - 1)).toInt() to ((1f - nx) * (height - 1)).toInt()
-                180 -> ((1f - nx) * (width - 1)).toInt() to ((1f - ny) * (height - 1)).toInt()
-                270 -> ((1f - ny) * (width - 1)).toInt() to (nx * (height - 1)).toInt()
-                else -> (nx * (width - 1)).toInt() to (ny * (height - 1)).toInt()
+            val sx: Int
+            val sy: Int
+            when (rotation) {
+                90 -> {
+                    sx = (ny * (width - 1)).toInt()
+                    sy = ((1f - nx) * (height - 1)).toInt()
+                }
+                180 -> {
+                    sx = ((1f - nx) * (width - 1)).toInt()
+                    sy = ((1f - ny) * (height - 1)).toInt()
+                }
+                270 -> {
+                    sx = ((1f - ny) * (width - 1)).toInt()
+                    sy = (nx * (height - 1)).toInt()
+                }
+                else -> {
+                    sx = (nx * (width - 1)).toInt()
+                    sy = (ny * (height - 1)).toInt()
+                }
             }
             val idx = sy.coerceIn(0, height - 1) * rowStride + sx.coerceIn(0, width - 1)
             luma[ty * targetW + tx] = buffer.get(idx).toInt() and 0xFF

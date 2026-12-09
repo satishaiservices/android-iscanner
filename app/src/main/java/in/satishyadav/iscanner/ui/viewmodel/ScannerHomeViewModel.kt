@@ -449,29 +449,26 @@ class ScannerHomeViewModel(
                 val rawDest = File(docDir, "raw_${UUID.randomUUID()}.jpg")
                 val procDest = File(docDir, "proc_${UUID.randomUUID()}.jpg")
 
-                val pageOcr = withContext(Dispatchers.IO) {
+                withContext(Dispatchers.IO) {
                     File(activeDraft.rawImagePath).copyTo(rawDest, overwrite = true)
 
-                    // Save warped bitmap (incorporating any extra rotation from S4)
-                    val decoded = perspectiveWarper.decodeNormalizedBitmap(warpedPath)
-                    if (decoded != null) {
-                        val rotated = if (extraRotationDegrees != 0) {
-                            val m = Matrix().apply { postRotate(extraRotationDegrees.toFloat()) }
-                            Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, m, true).also {
-                                if (it !== decoded) decoded.recycle()
-                            }
-                        } else {
-                            decoded
-                        }
-                        FileOutputStream(procDest).use { out ->
-                            rotated.compress(Bitmap.CompressFormat.JPEG, 94, out)
-                        }
-                        val ocr = runCatching { ocrTextExtractor.extractText(rotated) }.getOrDefault("")
-                        rotated.recycle()
-                        ocr
-                    } else {
+                    if (extraRotationDegrees == 0) {
                         File(warpedPath).copyTo(procDest, overwrite = true)
-                        ""
+                    } else {
+                        val decoded = perspectiveWarper.decodeNormalizedBitmap(warpedPath)
+                        if (decoded != null) {
+                            val m = Matrix().apply { postRotate(extraRotationDegrees.toFloat()) }
+                            val rotated = Bitmap.createBitmap(
+                                decoded, 0, 0, decoded.width, decoded.height, m, true
+                            )
+                            if (rotated !== decoded) decoded.recycle()
+                            FileOutputStream(procDest).use { out ->
+                                rotated.compress(Bitmap.CompressFormat.JPEG, 94, out)
+                            }
+                            rotated.recycle()
+                        } else {
+                            File(warpedPath).copyTo(procDest, overwrite = true)
+                        }
                     }
                 }
 
@@ -489,16 +486,13 @@ class ScannerHomeViewModel(
                 )
 
                 val combinedPages = existingPages + newPage
-                val combinedOcr = listOfNotNull(
-                    existingDoc?.extractedOcrText?.takeIf { it.isNotBlank() },
-                    pageOcr.takeIf { it.isNotBlank() }
-                ).joinToString("\n")
+                val existingOcr = existingDoc?.extractedOcrText.orEmpty()
 
                 val docToSave = existingDoc?.copy(
                     pageCount = combinedPages.size,
                     thumbnailPath = combinedPages.first().processedImagePath,
                     updatedAtEpochMs = now,
-                    extractedOcrText = combinedOcr
+                    extractedOcrText = existingOcr
                 ) ?: ScannedDocument(
                     id = docId,
                     title = documentRepository.allocateNextDocumentTitle(),
@@ -507,10 +501,25 @@ class ScannerHomeViewModel(
                     thumbnailPath = combinedPages.first().processedImagePath,
                     createdAtEpochMs = now,
                     updatedAtEpochMs = now,
-                    extractedOcrText = combinedOcr
+                    extractedOcrText = existingOcr
                 )
 
                 documentRepository.saveDocumentWithPages(docToSave, combinedPages)
+
+                // Run offline ML Kit OCR asynchronously so S4 -> S5 navigation is instantaneous
+                viewModelScope.launch(Dispatchers.IO) {
+                    val pageOcr = runCatching {
+                        ocrTextExtractor.extractTextFromFile(procDest.absolutePath)
+                    }.getOrDefault("")
+                    if (pageOcr.isNotBlank()) {
+                        val latestDoc = documentRepository.observeDocument(docId).firstOrNull()
+                        val merged = listOfNotNull(
+                            latestDoc?.extractedOcrText?.takeIf { it.isNotBlank() },
+                            pageOcr
+                        ).joinToString("\n")
+                        documentRepository.updateDocumentOcrText(docId, merged)
+                    }
+                }
 
                 if (idx + 1 < drafts.size) {
                     activeDraftIndexState.value = idx + 1

@@ -40,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,7 +109,7 @@ fun S3BorderAdjustmentScreen(
 
     LaunchedEffect(rawImagePath) {
         val decoded = withContext(Dispatchers.IO) {
-            perspectiveWarper.decodeNormalizedBitmap(rawImagePath)
+            perspectiveWarper.decodeNormalizedBitmap(rawImagePath, maxDimensionPx = 1440)
         }
         baseBitmap = decoded
         if (decoded != null && initialQuad.isEmpty()) {
@@ -267,14 +268,27 @@ private fun InteractiveBorderCanvas(
     modifier: Modifier = Modifier
 ) {
     val density = LocalDensity.current
-    val touchSlopPx = with(density) { 34.dp.toPx() }
+    val touchSlopPx = with(density) { 48.dp.toPx() }
     val loupeRadiusPx = with(density) { 54.dp.toPx() }
     val loupeOffsetPx = with(density) { 108.dp.toPx() }
 
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    var localQuad by remember { mutableStateOf(quad) }
+    var isDragging by remember { mutableStateOf(false) }
     var dragTarget by remember { mutableStateOf<DragTarget?>(null) }
+    var grabOffset by remember { mutableStateOf(Offset.Zero) }
+    var edgeStartQuad by remember { mutableStateOf(quad) }
+    var edgeStartPointer by remember { mutableStateOf(Offset.Zero) }
     var activeFocusNorm by remember { mutableStateOf<NormalizedPoint?>(null) }
     var activeFingerPos by remember { mutableStateOf<Offset?>(null) }
+
+    val latestOnQuadChanged by rememberUpdatedState(onQuadChanged)
+
+    LaunchedEffect(quad) {
+        if (!isDragging) {
+            localQuad = quad
+        }
+    }
 
     val imageBitmap = remember(bitmap) { bitmap.asImageBitmap() }
 
@@ -302,11 +316,12 @@ private fun InteractiveBorderCanvas(
     Canvas(
         modifier = modifier
             .onSizeChanged { canvasSize = it }
-            .pointerInput(imageRect, quad) {
+            .pointerInput(imageRect) {
                 detectDragGestures(
                     onDragStart = { start ->
                         if (imageRect.width <= 1f || imageRect.height <= 1f) return@detectDragGestures
-                        val corners = quad.map(::toCanvasOffset)
+                        val active = localQuad
+                        val corners = active.map(::toCanvasOffset)
                         val midpoints = (0 until 4).map { idx ->
                             val a = corners[idx]
                             val b = corners[(idx + 1) % 4]
@@ -328,44 +343,47 @@ private fun InteractiveBorderCanvas(
                         } ?: Float.MAX_VALUE
 
                         when {
-                            cornerDist <= touchSlopPx && cornerDist <= edgeDist -> {
+                            cornerDist <= touchSlopPx && cornerDist <= edgeDist * 1.15f -> {
                                 val idx = nearestCorner!!.index
+                                isDragging = true
                                 dragTarget = DragTarget.Corner(idx)
-                                activeFocusNorm = quad[idx]
+                                grabOffset = corners[idx] - start
+                                activeFocusNorm = active[idx]
                                 activeFingerPos = corners[idx]
                             }
 
                             edgeDist <= touchSlopPx -> {
                                 val idx = nearestEdge!!.index
+                                isDragging = true
                                 dragTarget = DragTarget.EdgeMidpoint(idx)
-                                val p0 = quad[idx]
-                                val p1 = quad[(idx + 1) % 4]
+                                edgeStartQuad = active
+                                edgeStartPointer = start
+                                val p0 = active[idx]
+                                val p1 = active[(idx + 1) % 4]
                                 activeFocusNorm = NormalizedPoint((p0.x + p1.x) * 0.5f, (p0.y + p1.y) * 0.5f)
                                 activeFingerPos = midpoints[idx]
                             }
 
                             else -> {
+                                isDragging = false
                                 dragTarget = null
                                 activeFocusNorm = null
                                 activeFingerPos = null
                             }
                         }
                     },
-                    onDrag = { change, dragAmount ->
+                    onDrag = { change, _ ->
                         val target = dragTarget ?: return@detectDragGestures
                         if (imageRect.width <= 1f || imageRect.height <= 1f) return@detectDragGestures
                         change.consume()
 
-                        val dx = dragAmount.x / imageRect.width
-                        val dy = dragAmount.y / imageRect.height
-                        val updated = quad.toMutableList()
-
+                        val updated = localQuad.toMutableList()
                         when (target) {
                             is DragTarget.Corner -> {
-                                val curr = updated[target.index]
+                                val adjusted = change.position + grabOffset
                                 val nextPt = NormalizedPoint(
-                                    x = (curr.x + dx).coerceIn(0f, 1f),
-                                    y = (curr.y + dy).coerceIn(0f, 1f)
+                                    x = ((adjusted.x - imageRect.left) / imageRect.width).coerceIn(0f, 1f),
+                                    y = ((adjusted.y - imageRect.top) / imageRect.height).coerceIn(0f, 1f)
                                 )
                                 updated[target.index] = nextPt
                                 activeFocusNorm = nextPt
@@ -373,17 +391,19 @@ private fun InteractiveBorderCanvas(
                             }
 
                             is DragTarget.EdgeMidpoint -> {
+                                val dx = (change.position.x - edgeStartPointer.x) / imageRect.width
+                                val dy = (change.position.y - edgeStartPointer.y) / imageRect.height
                                 val idxA = target.index
                                 val idxB = (target.index + 1) % 4
-                                val pA = updated[idxA]
-                                val pB = updated[idxB]
+                                val baseA = edgeStartQuad[idxA]
+                                val baseB = edgeStartQuad[idxB]
                                 val newA = NormalizedPoint(
-                                    x = (pA.x + dx).coerceIn(0f, 1f),
-                                    y = (pA.y + dy).coerceIn(0f, 1f)
+                                    x = (baseA.x + dx).coerceIn(0f, 1f),
+                                    y = (baseA.y + dy).coerceIn(0f, 1f)
                                 )
                                 val newB = NormalizedPoint(
-                                    x = (pB.x + dx).coerceIn(0f, 1f),
-                                    y = (pB.y + dy).coerceIn(0f, 1f)
+                                    x = (baseB.x + dx).coerceIn(0f, 1f),
+                                    y = (baseB.y + dy).coerceIn(0f, 1f)
                                 )
                                 updated[idxA] = newA
                                 updated[idxB] = newB
@@ -393,14 +413,17 @@ private fun InteractiveBorderCanvas(
                             }
                         }
 
-                        onQuadChanged(updated)
+                        localQuad = updated
+                        latestOnQuadChanged(updated)
                     },
                     onDragEnd = {
+                        isDragging = false
                         dragTarget = null
                         activeFocusNorm = null
                         activeFingerPos = null
                     },
                     onDragCancel = {
+                        isDragging = false
                         dragTarget = null
                         activeFocusNorm = null
                         activeFingerPos = null
@@ -417,7 +440,7 @@ private fun InteractiveBorderCanvas(
             dstSize = IntSize(imageRect.width.roundToInt(), imageRect.height.roundToInt())
         )
 
-        val corners = quad.map(::toCanvasOffset)
+        val corners = localQuad.map(::toCanvasOffset)
         val quadPath = Path().apply {
             moveTo(corners[0].x, corners[0].y)
             lineTo(corners[1].x, corners[1].y)

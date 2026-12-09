@@ -92,7 +92,7 @@ fun S4FilterStudioScreen(
 
     val baseBitmap by produceState<Bitmap?>(initialValue = null, key1 = warpedImagePath) {
         value = withContext(Dispatchers.IO) {
-            perspectiveWarper.decodeNormalizedBitmap(warpedImagePath, maxDimensionPx = 1800)
+            perspectiveWarper.decodeNormalizedBitmap(warpedImagePath, maxDimensionPx = 1200)
         }
     }
 

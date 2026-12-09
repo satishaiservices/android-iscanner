@@ -26,19 +26,19 @@ data class DeviceTiltState(
 }
 
 /**
- * Observes pitch and roll relative to horizontal document plane using
- * Sensor.TYPE_ROTATION_VECTOR with Sensor.TYPE_GRAVITY fallback.
+ * High-responsiveness gyroscope/gravity observer using TYPE_GAME_ROTATION_VECTOR
+ * (zero magnetometer lag) at SENSOR_DELAY_GAME with unbatched delivery.
  */
 class DeviceLevelSensorObserver(
     private val appContext: Context
 ) {
     fun observeTilt(): Flow<DeviceTiltState> = callbackFlow {
         val sensorManager = appContext.getSystemService(SensorManager::class.java)
-        val rotationSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
-        val gravitySensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY)
+        val activeSensor = sensorManager?.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR)
+            ?: sensorManager?.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+            ?: sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY)
             ?: sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
-        val activeSensor = rotationSensor ?: gravitySensor
         if (sensorManager == null || activeSensor == null) {
             trySend(DeviceTiltState())
             awaitClose { }
@@ -47,21 +47,24 @@ class DeviceLevelSensorObserver(
 
         val rotationMatrix = FloatArray(9)
         val orientationAngles = FloatArray(3)
+        var smoothedPitch = 0f
+        var smoothedRoll = 0f
+        var hasSample = false
 
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent?) {
                 event ?: return
-                val tilt = when (event.sensor.type) {
+                val rawPitch: Float
+                val rawRoll: Float
+                when (event.sensor.type) {
+                    Sensor.TYPE_GAME_ROTATION_VECTOR,
                     Sensor.TYPE_ROTATION_VECTOR -> {
                         SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values)
                         SensorManager.getOrientation(rotationMatrix, orientationAngles)
-                        // orientationAngles[1] = pitch (rad), orientationAngles[2] = roll (rad)
-                        val pitchDeg = Math.toDegrees(orientationAngles[1].toDouble()).toFloat()
-                        val rollDeg = Math.toDegrees(orientationAngles[2].toDouble()).toFloat()
-                        DeviceTiltState(
-                            pitchDegrees = pitchDeg.coerceIn(-45f, 45f),
-                            rollDegrees = rollDeg.coerceIn(-45f, 45f)
-                        )
+                        rawPitch = Math.toDegrees(orientationAngles[1].toDouble()).toFloat().coerceIn(-45f, 45f)
+                        rawRoll = Math.toDegrees(orientationAngles[2].toDouble()).toFloat().coerceIn(-45f, 45f)
+                        smoothedPitch = rawPitch
+                        smoothedRoll = rawRoll
                     }
 
                     else -> {
@@ -69,21 +72,31 @@ class DeviceLevelSensorObserver(
                         val gy = event.values[1]
                         val gz = event.values[2]
                         val norm = sqrt(gx * gx + gy * gy + gz * gz).coerceAtLeast(0.01f)
-                        val pitchDeg = Math.toDegrees(atan2(gy.toDouble(), gz.toDouble())).toFloat()
-                        val rollDeg = Math.toDegrees(atan2(-gx.toDouble(), norm.toDouble())).toFloat()
-                        DeviceTiltState(
-                            pitchDegrees = pitchDeg.coerceIn(-45f, 45f),
-                            rollDegrees = rollDeg.coerceIn(-45f, 45f)
-                        )
+                        rawPitch = Math.toDegrees(atan2(gy.toDouble(), gz.toDouble())).toFloat().coerceIn(-45f, 45f)
+                        rawRoll = Math.toDegrees(atan2(-gx.toDouble(), norm.toDouble())).toFloat().coerceIn(-45f, 45f)
+                        if (!hasSample) {
+                            smoothedPitch = rawPitch
+                            smoothedRoll = rawRoll
+                            hasSample = true
+                        } else {
+                            // Light smoothing for raw accelerometer without perceptible lag
+                            smoothedPitch += 0.55f * (rawPitch - smoothedPitch)
+                            smoothedRoll += 0.55f * (rawRoll - smoothedRoll)
+                        }
                     }
                 }
-                trySend(tilt)
+                trySend(DeviceTiltState(pitchDegrees = smoothedPitch, rollDegrees = smoothedRoll))
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
 
-        sensorManager.registerListener(listener, activeSensor, SensorManager.SENSOR_DELAY_UI)
+        sensorManager.registerListener(
+            listener,
+            activeSensor,
+            SensorManager.SENSOR_DELAY_GAME,
+            0
+        )
 
         awaitClose {
             sensorManager.unregisterListener(listener)

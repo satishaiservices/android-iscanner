@@ -35,6 +35,9 @@ import java.util.zip.ZipOutputStream
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import org.bouncycastle.jce.provider.BouncyCastleProvider
 
@@ -110,7 +113,8 @@ class DocumentExportEngine(
     }
 
     /**
-     * Computes live estimated export byte sizes across all 3 quality tiers for S6 UI display.
+     * Computes live estimated export byte sizes across all 3 quality tiers in parallel
+     * after decoding and filtering the sample page only once.
      */
     suspend fun estimateSizesByTier(
         pages: List<ScannedPage>,
@@ -119,15 +123,25 @@ class DocumentExportEngine(
         if (pages.isEmpty()) {
             return@withContext ExportQualityTier.entries.associateWith { 0L }
         }
-        val samplePage = pages.first()
-        ExportQualityTier.entries.associateWith { tier ->
-            val rendered = renderPageForExport(samplePage, tier)
-            val baos = ByteArrayOutputStream()
-            rendered.compress(Bitmap.CompressFormat.JPEG, tier.jpegQuality, baos)
-            rendered.recycle()
-            val singlePageJpegBytes = baos.size().toLong()
+        val baseRendered = renderPageForExport(pages.first(), ExportQualityTier.ACTUAL)
+        try {
             val overheadMultiplier = if (isPdf) 1.12 else 1.0
-            ((singlePageJpegBytes * pages.size) * overheadMultiplier).toLong().coerceAtLeast(1024L)
+            coroutineScope {
+                ExportQualityTier.entries.map { tier ->
+                    async(Dispatchers.Default) {
+                        val scaled = scaleToMaxWidth(baseRendered, tier.maxWidthPx)
+                        val baos = ByteArrayOutputStream()
+                        scaled.compress(Bitmap.CompressFormat.JPEG, tier.jpegQuality, baos)
+                        if (scaled !== baseRendered) scaled.recycle()
+                        val bytes = ((baos.size().toLong() * pages.size) * overheadMultiplier)
+                            .toLong()
+                            .coerceAtLeast(1024L)
+                        tier to bytes
+                    }
+                }.awaitAll().toMap()
+            }
+        } finally {
+            baseRendered.recycle()
         }
     }
 
