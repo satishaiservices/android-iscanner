@@ -29,6 +29,13 @@ Persisted via Jetpack DataStore `1.1.7` with a `06:00` / `18:00` Auto-Scheduler 
 ## Cloud Builds
 Structured for synchronized GitHub cloud builds via `.github/workflows/android-build.yml` (JDK 21 + Android SDK + Gradle `9.3.1`), without requiring any local Android SDK or IDE installation.
 
-## Local Persistence & User Manual
-- **Room SQLite (`2.7.1`, KSP, `JournalMode.WRITE_AHEAD_LOGGING`, `iscanner.db`)**: Stores `documents`, `pages` (cascading delete + `filesDir/scans/<documentId>/` cleanup), and `signatures`, with reactive `Flow` search over titles and offline OCR text.
-- **About & Offline Manual**: `AboutDialog` (accessible from the top bar, bottom bar, and Settings) includes developer attribution, one-tap contact launchers + clipboard copy, and an offline `PdfRenderer` viewer for `assets/User_Manual.pdf` with `FileProvider` Share/Open support.
+- **Local Persistence & User Manual**:
+  - **Room SQLite (`2.7.1`, KSP, `JournalMode.WRITE_AHEAD_LOGGING`, `iscanner.db`)**: Stores `documents`, `pages` (cascading delete + `filesDir/scans/<documentId>/` cleanup), and `signatures`, with reactive `Flow` search over titles and offline OCR text.
+  - **About & Offline Manual**: `AboutDialog` (accessible from the top bar, bottom bar, and Settings) includes developer attribution, one-tap contact launchers + clipboard copy, and an offline `PdfRenderer` viewer for `assets/User_Manual.pdf` with `FileProvider` Share/Open support.
+
+## Offline Imaging, OCR, Signatures & Export Engine
+- **Perspective & Dewarp (`PerspectiveWarper.kt`)**: Pure-Kotlin Sobel quadrilateral corner detector with 6% inset fallback, EXIF orientation normalization, memory-safe downsampling, and `Matrix.setPolyToPoly()` perspective warp.
+- **Enhancement Filters (`DocumentFilterEngine.kt`)**: `ORIGINAL`, `PHOTO`, `DOCS` (adaptive local illumination flattening), `CLEAR` (unsharp mask + noise suppression), plus orthogonal `isBlackAndWhite` toggle.
+- **ID Card & Passport Composer (`IdCardLayoutComposer.kt`)**: Sequential Front/Back capture composed onto a `2480 x 3508` white A4 canvas at 1:1 physical scale (`1011 x 638` px ID-1, `1476 x 1039` px Passport) with hairline borders.
+- **Offline OCR & Signatures**: Bundled ML Kit Text Recognition (`com.google.mlkit:text-recognition:16.0.1`, network permissions stripped via `tools:node="remove"`) + smooth Bezier signature pad & page overlay codec.
+- **3-Tier PDF & JPG Export (`DocumentExportEngine.kt`)**: `LOWER` (100 DPI, max 1000px, 45%), `MODERATE` (180 DPI, max 1650px, 75%), and `ACTUAL` (300 DPI, max 2480px, 95%) across PDF (optional AES-128/256 encryption via `pdfbox-android 2.0.27.0`), JPG, `MediaStore` Gallery, and ZIP.

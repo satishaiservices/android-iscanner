@@ -89,6 +89,15 @@ class DocumentRepositoryImpl(
             )
         }
 
+    override suspend fun updateDocumentOcrText(documentId: String, extractedOcrText: String) =
+        withContext(Dispatchers.IO) {
+            documentDao.updateDocumentOcrText(
+                documentId = documentId,
+                extractedOcrText = extractedOcrText.trim(),
+                updatedAtEpochMs = System.currentTimeMillis()
+            )
+        }
+
     override suspend fun reorderPages(documentId: String, orderedPageIds: List<String>) =
         withContext(Dispatchers.IO) {
             documentDao.reorderPages(

@@ -19,6 +19,24 @@
     kotlinx.serialization.KSerializer serializer(...);
 }
 
+# Google ML Kit Text Recognition (bundled offline)
+-keep class com.google.mlkit.** { *; }
+-dontwarn com.google.mlkit.**
+-keep class com.google.android.gms.internal.mlkit_vision_text.** { *; }
+-dontwarn com.google.android.gms.internal.mlkit_vision_text.**
+
+# PdfBox-Android & BouncyCastle (AES-128/256 PDF encryption)
+-keep class com.tom_roush.pdfbox.** { *; }
+-dontwarn com.tom_roush.pdfbox.**
+-keep class org.bouncycastle.** { *; }
+-dontwarn org.bouncycastle.**
+-keep class org.spongycastle.** { *; }
+-dontwarn org.spongycastle.**
+-dontwarn com.gemalto.**
+-dontwarn java.awt.**
+-dontwarn javax.imageio.**
+-dontnote sun.java2d.cmm.kcms.KcmsServiceProvider
+
 # Remove debug logging in release builds
 -assumenosideeffects class android.util.Log {
     public static boolean isLoggable(java.lang.String, int);

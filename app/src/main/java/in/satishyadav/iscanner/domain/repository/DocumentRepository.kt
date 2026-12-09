@@ -16,6 +16,7 @@ interface DocumentRepository {
     suspend fun saveDocumentWithPages(document: ScannedDocument, pages: List<ScannedPage>)
     suspend fun createEmptyDocument(captureMode: CaptureMode = CaptureMode.SINGLE): ScannedDocument
     suspend fun renameDocument(documentId: String, newTitle: String)
+    suspend fun updateDocumentOcrText(documentId: String, extractedOcrText: String)
     suspend fun reorderPages(documentId: String, orderedPageIds: List<String>)
     suspend fun deletePage(documentId: String, pageId: String)
     suspend fun deleteDocument(documentId: String)
